@@ -1,6 +1,6 @@
 DEWKIN (DEep WiKi INspector)
 ======
-[![Build Status](https://travis-ci.org/ricordisamoa/dewkin.svg?branch=master)](https://travis-ci.org/ricordisamoa/dewkin)
+[![CI](https://github.com/Huji/dewkin/actions/workflows/ci.yml/badge.svg)](https://github.com/Huji/dewkin/actions/workflows/ci.yml)
 
 Advanced edit counter for Wikimedia projects, featuring visual data representations.
 
