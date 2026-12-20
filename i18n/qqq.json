@@ -34,5 +34,7 @@
 	"cancel": "Label of the button that cancels loading and returns to the form",
 	"rate limited": "Status bar message when the API asks us to slow down. $1 is the number of seconds before the request is retried.",
 	"load failed": "Status bar message when loading the user's data failed after retries",
-	"loading geodata": "Status bar message while the data for the Map tab is loading. $1 is the percentage completed, in steps of 5."
+	"loading geodata": "Status bar message while the data for the Map tab is loading. $1 is the percentage completed, in steps of 5.",
+	"no such user": "Shown when the inspected user does not exist or has not made any edits",
+	"unknown project": "Shown when the project entered in the form is not a known wiki ID"
 }
