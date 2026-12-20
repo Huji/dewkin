@@ -493,7 +493,7 @@ Inspector.prototype.showGeneral = function () {
 			.text( this.i18n( 'registration date' ) ),
 			document.createTextNode(
 				this.i18n( 'colon-separator' ) +
-				registrationDate.toUTCString() +
+				this.localizer.formatDate( registrationDate ) +
 				this.i18n( 'word-separator' ) +
 				this.i18n( 'parentheses',
 					this.localizer.dateDiff( registrationDate, new Date(), 4, true )
@@ -508,7 +508,7 @@ Inspector.prototype.showGeneral = function () {
 		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ 0 ].revid ) + '">' +
 		this.i18nHtml( 'first edit' ) +
 		'</a>' +
-		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( firstContribDate.toUTCString() ) +
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( this.localizer.formatDate( firstContribDate ) ) +
 		this.i18nHtml( 'word-separator' ) +
 		this.i18nHtml( 'parentheses',
 			util.escapeHtml( this.localizer.dateDiff( firstContribDate, new Date(), 4, true ) )
@@ -519,7 +519,7 @@ Inspector.prototype.showGeneral = function () {
 		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ this.contribs.length - 1 ].revid ) + '">' +
 		this.i18nHtml( 'most recent edit' ) +
 		'</a>' +
-		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( latestContribDate.toUTCString() ) +
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( this.localizer.formatDate( latestContribDate ) ) +
 		this.i18nHtml( 'word-separator' ) +
 		this.i18nHtml( 'parentheses',
 			util.escapeHtml( this.localizer.dateDiff( latestContribDate, new Date(), 5, true ) )
@@ -550,9 +550,7 @@ Inspector.prototype.showGeneral = function () {
 	if ( ls.length === 2 ) {
 		this.$general.append(
 			this.i18nHtml( 'longest streak' ) + this.i18nHtml( 'colon-separator' ) +
-			util.escapeHtml( ls.map( function ( d ) {
-				return new Date( d ).toUTCString();
-			} ).join( ' - ' ) ) +
+			util.escapeHtml( ls.map( this.localizer.formatDate.bind( this.localizer ) ).join( ' - ' ) ) +
 			this.i18nHtml( 'word-separator' ) +
 			this.i18nHtml( 'parentheses',
 				this.i18nHtml( 'days',
@@ -610,7 +608,7 @@ Inspector.prototype.mapRights = function ( logevt ) {
 	return $( '<li>' ).html(
 		// Permalink requires commit 1b294bd3c538c874156d9f924200cbf659789dfb in MediaWiki core
 		'<a href="' + util.escapeHtml( this.wikipath ) + 'Special:Redirect/logid/' + parseInt( logevt.logid ) + '">' +
-		util.escapeHtml( new Date( logevt.timestamp ).toLocaleString() ) +
+		util.escapeHtml( this.localizer.formatDate( logevt.timestamp ) ) +
 		'</a>' + this.i18nHtml( 'colon-separator' ) + this.localizer.listToHtml( msg )
 	);
 };
