@@ -442,28 +442,42 @@ DataGetter.prototype = {
 	},
 
 	/**
+	 * Fetch all the rights changes of the user, following continuation.
+	 *
 	 * @return {JQuery.Promise<RightsLogEvent[]>}
 	 */
 	rightsLog: function () {
-		return this.localApi.get( {
-			action: 'query',
-			formatversion: '2',
-			list: 'logevents',
-			letype: 'rights',
-			letitle: 'User:' + this.user,
-			ledir: 'newer',
-			lelimit: 'max'
-		} )
-		.then( function ( data ) {
-			return data.query.logevents.filter( function ( el ) {
-				// hack for old log entries
-				return (
-					el.params !== undefined &&
-					el.params.oldgroups !== undefined &&
-					el.params.newgroups !== undefined
-				);
-			} );
-		} );
+		var self = this,
+			events = [],
+			/**
+			 * Fetch one batch of log events and the following ones until none are left.
+			 *
+			 * @param {Object} [continuation] Continuation parameters from the previous response
+			 * @return {JQuery.Promise<RightsLogEvent[]>}
+			 */
+			getRightsRecursive = function ( continuation ) {
+				return self.localApi.get( $.extend( {
+					action: 'query',
+					formatversion: '2',
+					list: 'logevents',
+					letype: 'rights',
+					letitle: 'User:' + self.user,
+					ledir: 'newer',
+					lelimit: 'max'
+				}, continuation ) )
+				.then( function ( data ) {
+					events = events.concat( data.query.logevents.filter( function ( el ) {
+						// hack for old log entries
+						return (
+							el.params !== undefined &&
+							el.params.oldgroups !== undefined &&
+							el.params.newgroups !== undefined
+						);
+					} ) );
+					return data.continue ? getRightsRecursive( data.continue ) : events;
+				} );
+			};
+		return getRightsRecursive();
 	},
 
 	/**
