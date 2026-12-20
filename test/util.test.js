@@ -1,0 +1,33 @@
+'use strict';
+
+var test = require( 'node:test' ),
+	assert = require( 'node:assert/strict' ),
+	util = require( './helpers.js' ).util;
+
+test( 'escapeHtml escapes markup and quotes', function () {
+	assert.equal(
+		util.escapeHtml( '<a href="x" title=\'y\'>&</a>' ),
+		'&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;&lt;/a&gt;'
+	);
+	assert.equal( util.escapeHtml( 42 ), '42' );
+} );
+
+test( 'yearMonth uses UTC and pads the month', function () {
+	assert.equal( util.yearMonth( new Date( Date.UTC( 2020, 0, 31, 23, 59 ) ) ), '2020/01' );
+	assert.equal( util.yearMonth( new Date( Date.UTC( 2021, 10, 1 ) ) ), '2021/11' );
+} );
+
+test( 'allMonths lists every month from the given one until now', function () {
+	var now = new Date(),
+		thisMonth = util.yearMonth( now ),
+		months = util.allMonths( ( now.getUTCFullYear() - 1 ) + '/11' );
+	assert.equal( months[ 0 ], ( now.getUTCFullYear() - 1 ) + '/11' );
+	assert.equal( months[ 1 ], ( now.getUTCFullYear() - 1 ) + '/12' );
+	assert.equal( months[ months.length - 1 ], thisMonth );
+	assert.equal( months.length, 2 + now.getUTCMonth() + 1 );
+} );
+
+test( 'colorFromNamespace falls back to grey', function () {
+	assert.equal( util.colorFromNamespace( 0 ), '#FF5555' );
+	assert.equal( util.colorFromNamespace( 99999 ), '#CCC' );
+} );

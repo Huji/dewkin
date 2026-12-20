@@ -260,8 +260,9 @@ function toPunchcard( array ) {
  *  or empty if none can be found
  */
 function longestStreak( array ) {
-	var prev = [],
-		cur = [],
+	var best = [],
+		start,
+		last,
 		cc = array.slice(),
 		/**
 		 * Whether two day timestamps are the same day or consecutive days.
@@ -272,30 +273,31 @@ function longestStreak( array ) {
 		 */
 		sameOrNext = function ( d1, d2 ) {
 			return d1 === d2 || ( d2 - d1 === 86400000 );
+		},
+		/**
+		 * Remember the current run of days if it spans at least two days and is the longest so far.
+		 */
+		closeStreak = function () {
+			if ( last > start && ( best.length === 0 || last - start > best[ 1 ] - best[ 0 ] ) ) {
+				best = [ start, last ];
+			}
 		};
 	cc.sort( compareByTimestamp );
-	cc.forEach( function ( ct, i ) {
+	cc.forEach( function ( ct ) {
 		var d = new Date( ct.timestamp ).setHours( 0, 0, 0, 0 );
-		if ( cur.length === 0 ) {
-			cur[ 0 ] = d;// start streak
-		} else if ( cur.length === 1 ) {
-			if ( sameOrNext( cur[ 0 ], d ) ) {
-				cur[ 1 ] = d;// continue streak
-			} else {
-				cur = [];
-			}
-		} else if ( cur.length === 2 ) {
-			if ( i < cc.length && sameOrNext( cur[ 1 ], d ) ) {
-				cur[ 1 ] = d;// continue streak
-			} else { // streak broken
-				if ( prev.length === 0 || cur[ 1 ] - cur[ 0 ] > prev[ 1 ] - prev[ 0 ] ) {
-					prev = cur;// (over)write longest streak
-				}
-				cur = [];// reset current streak anyway
-			}
+		if ( start === undefined ) {
+			start = d;
+		} else if ( !sameOrNext( last, d ) ) {
+			closeStreak();
+			start = d;
 		}
+		last = d;
 	} );
-	return prev;
+	if ( start !== undefined ) {
+		// The last run is still going on at the last edit
+		closeStreak();
+	}
+	return best;
 }
 
 /**
@@ -2089,5 +2091,26 @@ $( document ).ready( function () {
 	} )
 	.start();
 } );
+
+/* global module */
+// Expose internals to the unit tests when loaded by Node; has no effect in browsers
+if ( typeof module !== 'undefined' && module.exports ) {
+	module.exports = {
+		compareByTimestamp: compareByTimestamp,
+		groupByTag: groupByTag,
+		groupByMonth: groupByMonth,
+		groupByProgrammingLanguage: groupByProgrammingLanguage,
+		filterByEditSummary: filterByEditSummary,
+		filterByNamespace: filterByNamespace,
+		groupByNamespace: groupByNamespace,
+		groupByMonthAndNamespace: groupByMonthAndNamespace,
+		topEdited: topEdited,
+		toPunchcard: toPunchcard,
+		longestStreak: longestStreak,
+		MediaWikiApi: MediaWikiApi,
+		Localizer: Localizer,
+		util: util
+	};
+}
 
 } )();

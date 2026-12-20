@@ -5,7 +5,8 @@
 	"scripts": {
 		"lint": "eslint .",
 		"banana": "banana-checker --disallowUnusedTranslations=true i18n/",
-		"test": "npm run lint && npm run banana"
+		"unit": "node --test test/*.test.js",
+		"test": "npm run lint && npm run banana && npm run unit"
 	},
 	"engines": {
 		"node": ">=20"
