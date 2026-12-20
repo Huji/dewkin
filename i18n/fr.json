@@ -32,5 +32,7 @@
 	"map": "Carte géographique",
 	"map desc": "La carte montre les emplacements associés aux pages dans les espaces de noms Principal et Fichier modifiés par l'utilisateur. La zone de chaque cercle est proportionnelle au nombre de modifications que l'utilisateur a apportées à la page correspondante.",
 	"bytes with nchanges": "$1 avec $2",
-	"no geodata": "Aucune donnée de géolocalisation sur les pages modifiées n'a été trouvée."
+	"no geodata": "Aucune donnée de géolocalisation sur les pages modifiées n'a été trouvée.",
+	"loading contribs": "Chargement des contributions : $1 %",
+	"cancel": "Annuler"
 }
