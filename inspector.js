@@ -196,7 +196,12 @@ Inspector.prototype.registerSuggestions = function () {
 Inspector.prototype.onSubmit = function ( event ) {
 	var project;
 	event.preventDefault();
-	this.project = project = this.$project.val();
+	project = this.$project.val();
+	if ( !this.sites[ project ] ) {
+		this.fail( 'unknown project' );
+		return;
+	}
+	this.project = project;
 	this.wikipath = this.sites[ project ] + '/wiki/';
 	this.dataGetter.localApi = new MediaWikiApi( this.sites[ project ] + '/w/api.php' );
 	this.dataGetter.user = this.user = this.$user.val().replace( /_/g, ' ' );
@@ -215,6 +220,20 @@ Inspector.prototype.onSubmit = function ( event ) {
 	this.$init.prop( 'disabled', true ).find( 'span' ).text( this.i18n( 'loading' ) );
 
 	this.realStart();
+};
+
+/**
+ * Tell the user that something went wrong and that the page must be reloaded.
+ *
+ * @private
+ * @param {string} [msg] Message key; defaults to a generic failure
+ */
+Inspector.prototype.fail = function ( msg ) {
+	var self = this;
+	// The interface messages may not have been loaded yet
+	this.localizer.loadCustomMessages( this.localizer.language ).always( function () {
+		self.setStatus( self.i18n( msg || 'load failed' ), false );
+	} );
 };
 
 /**
@@ -360,7 +379,7 @@ Inspector.prototype.registerMapTab = function () {
 			}
 		)
 		.fail( function () {
-			self.setStatus( self.i18n( 'load failed' ), false );
+			self.fail();
 		} )
 		.done( function ( geodata ) {
 			var maxEdits, scale, map;
@@ -690,7 +709,8 @@ Inspector.prototype.showEditSummary = function () {
  * @private
  */
 Inspector.prototype.realStart = function () {
-	var self = this;
+	var self = this,
+		fail;
 	self.startDate = new Date();
 	/**
 	 * Tell the user the server is busy and when the request will be retried.
@@ -701,14 +721,16 @@ Inspector.prototype.realStart = function () {
 		self.lastPercent = undefined;
 		self.setStatus( self.i18n( 'rate limited', seconds ), true );
 	};
-	self.dataGetter.namespaces().done( function ( namespaces ) {
+	// Bound with an undefined message key, so that the failure reason is not mistaken for one
+	fail = self.fail.bind( self, undefined );
+	self.dataGetter.namespaces().fail( fail ).done( function ( namespaces ) {
 		var toLoadMsgs;
 		self.namespaces = namespaces;
 		self.nsNumbers = $.map( self.namespaces, function ( e ) {
 			return e.id;
 		} );
 		toLoadMsgs = self.localizer.getEssentialMessages();
-		self.dataGetter.rightsLog().done( function ( rights ) {
+		self.dataGetter.rightsLog().fail( fail ).done( function ( rights ) {
 			rights.forEach( function ( logevt ) {
 				var oldGroups = logevt.params.oldgroups,
 					newGroups = logevt.params.newgroups;
@@ -719,16 +741,19 @@ Inspector.prototype.realStart = function () {
 					}
 				} );
 			} );
-			self.localizer.loadMessages( toLoadMsgs ).done( function () {
+			self.localizer.loadMessages( toLoadMsgs ).fail( fail ).done( function () {
 				self.translatePage();
 				self.showRights( rights );
 				// The i18n messages are only guaranteed to be loaded at this point
 				self.setStatus( self.i18n( 'loading' ), true );
 				self.dataGetter.contribs( self.onContribsProgress.bind( self ) )
-				.fail( function () {
-					self.setStatus( self.i18n( 'load failed' ), false );
-				} )
+				.fail( fail )
 				.done( function ( userData ) {
+					var info = userData.info;
+					if ( !info || info.missing || info.invalid || userData.contribs.length === 0 ) {
+						self.fail( 'no such user' );
+						return;
+					}
 					self.setStatus( '', false );
 					self.contribs = userData.contribs;
 					self.contribs.sort( compareByTimestamp );
@@ -753,7 +778,7 @@ Inspector.prototype.realStart = function () {
 					);
 					self.registerMapTab();
 					self.generateMonthsChart();
-					self.dataGetter.uploads().done( function ( uploads ) {
+					self.dataGetter.uploads().fail( fail ).done( function ( uploads ) {
 						self.uploads = uploads;
 						self.showGeneral();
 					} );
@@ -873,7 +898,9 @@ Inspector.prototype.start = function () {
 	// Localize the form without waiting for the wiki messages
 	this.localizer.loadCustomMessages( this.localizer.language )
 	.done( this.translatePage.bind( this ) );
-	this.dataGetter.siteMatrix().done( this.onSiteMatrix.bind( this ) );
+	this.dataGetter.siteMatrix()
+	.fail( this.fail.bind( this, undefined ) )
+	.done( this.onSiteMatrix.bind( this ) );
 };
 
 $( document ).ready( function () {

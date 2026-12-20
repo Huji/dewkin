@@ -46,5 +46,7 @@
 	"total edits": "Total number of edits of the user, including deleted ones. $1 is the number",
 	"blocked": "Shown when the user is blocked. $1 is the blocking user, $2 the expiry time and $3 the reason",
 	"became": "Entry of the rights log. $1 is a list of user groups the user was added to",
-	"removed": "Entry of the rights log. $1 is a list of user groups the user was removed from"
+	"removed": "Entry of the rights log. $1 is a list of user groups the user was removed from",
+	"no such user": "Shown when the inspected user does not exist or has not made any edits",
+	"unknown project": "Shown when the project entered in the form is not a known wiki ID"
 }

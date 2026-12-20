@@ -120,3 +120,10 @@ test( 'get caps the wait at one minute', async function () {
 	await api.get( {} );
 	assert.deepEqual( net.delays, [ 60000 ] );
 } );
+
+test( 'get rejects a successful response that carries an API error', async function () {
+	var api = new MediaWikiApi( 'https://example.org/w/api.php' ),
+		net = fakeNetwork( [ { data: { error: { code: 'badvalue' } } } ] );
+	await assert.rejects( api.get( {} ), { code: 'badvalue' } );
+	assert.equal( net.requests.length, 1 );
+} );

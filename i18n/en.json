@@ -46,5 +46,7 @@
 	"total edits": "Total edits (including deleted): $1",
 	"blocked": "Currently blocked by $1 with an expiry time of $2 because \"$3\"",
 	"became": "became $1",
-	"removed": "removed $1"
+	"removed": "removed $1",
+	"no such user": "The user was not found or has no edits on this project.",
+	"unknown project": "Unknown project. Use a wiki ID such as enwiki."
 }
