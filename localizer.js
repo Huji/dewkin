@@ -355,7 +355,7 @@ Localizer.prototype.getEssentialMessages = function () {
 		'minutes', 'hours', 'days', 'weeks', 'months', 'years' ]
 		// miscellaneous
 		.concat( [ 'and', 'comma-separator', 'colon-separator', 'word-separator', 'parentheses',
-			'percent', 'nchanges', 'size-bytes', 'tags-hitcount' ] )
+			'percent', 'nchanges', 'size-bytes', 'tags-hitcount', 'blanknamespace' ] )
 		.concat( Localizer.weekdays )
 		.concat( Localizer.weekdaysShort )
 		.concat( Localizer.months );
