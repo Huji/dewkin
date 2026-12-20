@@ -495,9 +495,11 @@ DataGetter.prototype = {
 	/**
 	 * Fetch registration timestamp, edit count, block info and all contributions.
 	 *
+	 * @param {Function} [onProgress] Called after each batch with the number of contributions
+	 *  loaded so far and the user's total edit count (may be undefined)
 	 * @return {JQuery.Promise<{contribs: Edit[], info: UserInfo}>}
 	 */
-	contribs: function () {
+	contribs: function ( onProgress ) {
 		var info,
 		self = this,
 		contribs = [],
@@ -521,6 +523,9 @@ DataGetter.prototype = {
 				contribs = contribs.concat( data.query.usercontribs );
 				if ( data.query.users ) {
 					info = data.query.users[ 0 ];
+				}
+				if ( onProgress ) {
+					onProgress( contribs.length, info && info.editcount );
 				}
 				if ( data.continue ) {
 					return getContribsRecursive( data.continue );
@@ -1748,7 +1753,11 @@ Inspector.prototype.realStart = function () {
 					$( this ).text( self.localizer.messages[ this.dataset.msg ] );
 				} );
 				self.showRights( rights );
-				self.dataGetter.contribs().done( function ( userData ) {
+				// The i18n messages are only guaranteed to be loaded at this point
+				self.setStatus( self.i18n( 'loading' ), true );
+				self.dataGetter.contribs( self.onContribsProgress.bind( self ) )
+				.done( function ( userData ) {
+					self.setStatus( '', false );
 					self.contribs = userData.contribs;
 					self.contribs.sort( compareByTimestamp );
 					// eslint-disable-next-line no-console
@@ -1788,6 +1797,44 @@ Inspector.prototype.realStart = function () {
 };
 
 /**
+ * Show a message in the status bar, optionally with a Cancel button.
+ *
+ * @param {string} text Plain text; empty to clear
+ * @param {boolean} cancellable Whether to show the Cancel button
+ */
+Inspector.prototype.setStatus = function ( text, cancellable ) {
+	var $cancel = $( '#cancel-load' );
+	$( '#status-text' ).text( text );
+	if ( cancellable ) {
+		$cancel.text( this.i18n( 'cancel' ) ).prop( 'hidden', false );
+	} else {
+		$cancel.prop( 'hidden', true );
+	}
+};
+
+/**
+ * Report progress while contributions are being fetched, in steps of 5%.
+ *
+ * The edit count includes deleted edits, which are not returned by the API, so
+ * progress is capped at 95% until loading actually finishes.
+ *
+ * @private
+ * @param {number} loaded Contributions fetched so far
+ * @param {number|undefined} total Total edit count of the user
+ */
+Inspector.prototype.onContribsProgress = function ( loaded, total ) {
+	var percent;
+	if ( !total ) {
+		return;
+	}
+	percent = Math.min( 95, Math.floor( loaded * 100 / total / 5 ) * 5 );
+	if ( percent !== this.lastPercent ) {
+		this.lastPercent = percent;
+		this.setStatus( this.i18n( 'loading contribs', percent ), true );
+	}
+};
+
+/**
  * Called once the site matrix has loaded.
  *
  * @private
@@ -1797,6 +1844,10 @@ Inspector.prototype.onSiteMatrix = function ( sites ) {
 	this.sites = sites;
 	this.registerTypeahead();
 	this.$form.on( 'submit', this.onSubmit.bind( this ) );
+	// Reloading the base page aborts all pending requests
+	$( '#cancel-load' ).on( 'click', function () {
+		window.location.assign( './' );
+	} );
 	this.tryPermalink();
 };
 
