@@ -686,6 +686,24 @@ DataGetter.prototype = {
 util = {
 
 	/**
+	 * Escape a string for safe use in HTML text or double-quoted attribute values.
+	 *
+	 * @param {Mixed} str
+	 * @return {string}
+	 */
+	escapeHtml: function ( str ) {
+		return String( str ).replace( /[&<>"']/g, function ( c ) {
+			return {
+				'&': '&amp;',
+				'<': '&lt;',
+				'>': '&gt;',
+				'"': '&quot;',
+				'\'': '&#39;'
+			}[ c ];
+		} );
+	},
+
+	/**
 	 * Get the month code from a date.
 	 *
 	 * @param {Date} date
@@ -986,6 +1004,7 @@ Localizer.prototype.percent = function ( num, outof, precision, format ) {
  */
 Localizer.prototype.groupColor = function ( group ) {
 	var local = ( this.messages[ 'group-' + group + '-member' ] || group );
+	local = util.escapeHtml( local );
 	return util.groupsColors[ group ] ?
 		( '<span style="background-color:' + util.groupsColors[ group ] +
 			';color:white">' + local + '</span>' ) :
@@ -1379,7 +1398,7 @@ Inspector.prototype.getVoteItem = function ( poll, vote ) {
 			this.i18n(
 				'voted for',
 				new Date( vote.vt_timestamp ).toUTCString(),
-				vote.s_name,
+				util.escapeHtml( vote.s_name ),
 				$( '<a>' )
 				.attr( {
 					href: poll.b_project + '?diff=' + vote.vt_diff,
@@ -1514,7 +1533,7 @@ Inspector.prototype.registerMapTab = function () {
 						sizediff = self.sizediffIndicator( marker.sizediff ),
 						markerRadius = scale( marker.numedits );
 					if ( marker.revid ) {
-						edits = '<a href="' + self.wikipath + '?diff=' + marker.revid + '">' +
+						edits = '<a href="' + util.escapeHtml( self.wikipath ) + '?diff=' + parseInt( marker.revid ) + '">' +
 							self.i18n( 'nchanges', '1' ) +
 							'</a>';
 					} else {
@@ -1532,8 +1551,8 @@ Inspector.prototype.registerMapTab = function () {
 					} )
 					.addTo( map )
 					.bindPopup(
-						'<strong><a href="' + self.wikipath + marker.title + '">' +
-						marker.title +
+						'<strong><a href="' + util.escapeHtml( self.wikipath + encodeURIComponent( marker.title ) ) + '">' +
+						util.escapeHtml( marker.title ) +
 						'</a></strong><br>' +
 						self.i18n( 'bytes with nchanges', sizediff, edits )
 					);
@@ -1581,8 +1600,9 @@ Inspector.prototype.showGeneral = function () {
 
 	if ( 'blockid' in this.userInfo ) {
 		this.$general.append(
-			'<strong>Currently blocked by ' + this.userInfo.blockedby + ' with an expiry time of ' +
-			this.userInfo.blockexpiry + ' because "<i>' + this.userInfo.blockreason + '</i>"<br>'
+			'<strong>Currently blocked by ' + util.escapeHtml( this.userInfo.blockedby ) +
+			' with an expiry time of ' + util.escapeHtml( this.userInfo.blockexpiry ) +
+			' because "<i>' + util.escapeHtml( this.userInfo.blockreason ) + '</i>"<br>'
 		);
 	}
 
@@ -1594,7 +1614,7 @@ Inspector.prototype.showGeneral = function () {
 
 		this.$general.append(
 			$( '<a>' )
-			.attr( 'href', this.wikipath + 'Special:Log/newusers?user=' + this.user )
+			.attr( 'href', this.wikipath + 'Special:Log/newusers?user=' + encodeURIComponent( this.user ) )
 			.text( this.i18n( 'registration date' ) ),
 			document.createTextNode(
 				this.i18n( 'colon-separator' ) +
@@ -1610,7 +1630,7 @@ Inspector.prototype.showGeneral = function () {
 
 	this.$general
 	.append(
-		'<a href="' + this.wikipath + '?diff=' + this.contribs[ 0 ].revid + '">' +
+		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ 0 ].revid ) + '">' +
 		this.i18n( 'first edit' ) +
 		'</a>' +
 		this.i18n( 'colon-separator' ) + firstContribDate.toUTCString() + this.i18n( 'word-separator' ) +
@@ -1618,7 +1638,7 @@ Inspector.prototype.showGeneral = function () {
 		'<br>'
 	)
 	.append(
-		'<a href="' + this.wikipath + '?diff=' + this.contribs[ this.contribs.length - 1 ].revid + '">' +
+		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ this.contribs.length - 1 ].revid ) + '">' +
 		this.i18n( 'most recent edit' ) +
 		'</a>' +
 		this.i18n( 'colon-separator' ) + latestContribDate.toUTCString() + this.i18n( 'word-separator' ) +
@@ -1638,7 +1658,7 @@ Inspector.prototype.showGeneral = function () {
 
 	this.$general
 	.append(
-		'<a href="' + this.wikipath + 'Special:Log/upload?user=' + this.user + '">' +
+		'<a href="' + util.escapeHtml( this.wikipath + 'Special:Log/upload?user=' + encodeURIComponent( this.user ) ) + '">' +
 		this.i18n( 'uploads link' ) +
 		'</a>' +
 		this.i18n( 'colon-separator' ) + this.uploads.length.toLocaleString() + '<br>'
@@ -1707,7 +1727,7 @@ Inspector.prototype.mapRights = function ( logevt ) {
 	}
 	return $( '<li>' ).html(
 		// Permalink requires commit 1b294bd3c538c874156d9f924200cbf659789dfb in MediaWiki core
-		'<a href="' + this.wikipath + 'Special:Redirect/logid/' + logevt.logid + '">' +
+		'<a href="' + util.escapeHtml( this.wikipath ) + 'Special:Redirect/logid/' + parseInt( logevt.logid ) + '">' +
 		new Date( logevt.timestamp ).toLocaleString() +
 		'</a>' + this.i18n( 'colon-separator' ) + this.localizer.listToText( msg )
 	);
