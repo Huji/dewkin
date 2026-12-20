@@ -1,9 +1,8 @@
 /**
  * DEep WiKi INspector (DEWKIN)
- * Copyright (C) 2013-2020 Ricordisamoa
+ * Copyright (C) 2013-2026 Ricordisamoa and contributors
  *
  * https://meta.wikimedia.org/wiki/User:Ricordisamoa
- * https://tools.wmflabs.org/ricordisamoa/
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -713,7 +712,7 @@ util = {
 	 * Set of HEX colors by MediaWiki namespace number from Soxred93's Edit Counter
 	 * Copyright (C) 2010 Soxred93
 	 * Released under the terms of the GNU General Public License
-	 * source code: <https://tools.wmflabs.org/xtools/pcount/source.php?path=index>
+	 * source code: <https://github.com/x-tools/xtools>
 	 */
 	namespaceColors: {
 		0: 'FF5555',
