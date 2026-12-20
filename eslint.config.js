@@ -4,18 +4,23 @@ const wikimedia = require( 'eslint-config-wikimedia/flat' );
 
 module.exports = [
 	{ ignores: [ 'node_modules/**' ] },
-	...wikimedia( 'client' ),
+	...wikimedia( 'common' ),
 	{
 		files: [ '**/*.js' ],
 		languageOptions: {
 			globals: {
+				...require( 'globals' ).browser,
 				$: 'readonly',
 				jQuery: 'readonly',
 				L: 'readonly',
 				d3: 'readonly'
 			}
 		},
+		settings: {
+			jsdoc: { mode: 'typescript' }
+		},
 		rules: {
+			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'JQuery' ] } ],
 			indent: [
 				'error',
 				'tab',

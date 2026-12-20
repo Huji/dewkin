@@ -90,13 +90,19 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 			.data( data )
 			.enter()
 			.append( 'circle' )
-			.attr( 'cx', function ( d ) { return x( d[ 1 ] ); } )
-			.attr( 'cy', function ( d ) { return y( d[ 0 ] ); } )
+			.attr( 'cx', function ( d ) {
+				return x( d[ 1 ] );
+			} )
+			.attr( 'cy', function ( d ) {
+				return y( d[ 0 ] );
+			} )
 			.attr( 'r', 0 )
 			.on( 'mouseover', tip.show )
 			.on( 'mouseout', tip.hide )
 			.transition()
 			.duration( 250 )
-			.attr( 'r', function ( d ) { return r( d[ 2 ] ); } );
+			.attr( 'r', function ( d ) {
+				return r( d[ 2 ] );
+			} );
 	} );
 };

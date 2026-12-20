@@ -86,13 +86,17 @@ window.charts.months = function ( data, namespaces, colors ) {
 	yAxis = d3.svg.axis()
 		.scale( y )
 		.orient( 'left' )
-		.tickFormat( function ( d, i ) { return data[ i ][ 0 ]; } );
+		.tickFormat( function ( d, i ) {
+			return data[ i ][ 0 ];
+		} );
 
 	// total month count
 	yAxis2 = d3.svg.axis()
 		.scale( y )
 		.orient( 'left' )
-		.tickFormat( function ( d, i ) { return d3.sum( data[ i ][ 1 ] ); } );
+		.tickFormat( function ( d, i ) {
+			return d3.sum( data[ i ][ 1 ] );
+		} );
 
 	tip = d3.tip()
 		.attr( 'class', 'svg-tip svg-tip-small' )
@@ -130,16 +134,26 @@ window.charts.months = function ( data, namespaces, colors ) {
 		.data( layers )
 	.enter().append( 'g' )
 		.attr( 'class', 'layer' )
-		.attr( 'fill', function ( d, i ) { return colors[ i ]; } );
+		.attr( 'fill', function ( d, i ) {
+			return colors[ i ];
+		} );
 
 	layer.selectAll( '.bar' )
-			.data( function ( d ) { return d; } )
+			.data( function ( d ) {
+				return d;
+			} )
 		.enter().append( 'rect' )
 			.attr( 'class', 'bar' )
-			.attr( 'y', function ( d ) { return y( d.x ); } )
-			.attr( 'x', function ( d ) { return x( d.y0 ); } )
+			.attr( 'y', function ( d ) {
+				return y( d.x );
+			} )
+			.attr( 'x', function ( d ) {
+				return x( d.y0 );
+			} )
 			.attr( 'height', y.rangeBand() )
-			.attr( 'width', function ( d ) { return x( d.y ); } )
+			.attr( 'width', function ( d ) {
+				return x( d.y );
+			} )
 			.on( 'mouseover', tip.show )
 			.on( 'mouseout', tip.hide );
 
