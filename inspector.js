@@ -212,7 +212,7 @@ Inspector.prototype.onSubmit = function ( event ) {
 
 	// The i18n messages are not loaded yet at this point
 	this.$form.find( 'input' ).prop( 'disabled', true );
-	this.$init.prop( 'disabled', true ).find( 'span' ).text( 'Loading...' );
+	this.$init.prop( 'disabled', true ).find( 'span' ).text( this.i18n( 'loading' ) );
 
 	this.realStart();
 };
@@ -351,7 +351,7 @@ Inspector.prototype.registerMapTab = function () {
 
 	$( 'li>a[href="#map"]' )
 	.one( 'shown.bs.tab', function () {
-		$( '#map' ).append( 'Loading geodata...' );
+		$( '#map' ).append( self.i18n( 'loading' ) );
 		self.lastPercent = undefined;
 		self.dataGetter.geoData(
 			filterByNamespace( self.contribs, [ 0, 6 ] ),
@@ -456,9 +456,11 @@ Inspector.prototype.showGeneral = function () {
 
 	if ( 'blockid' in this.userInfo ) {
 		this.$general.append(
-			'<strong>Currently blocked by ' + util.escapeHtml( this.userInfo.blockedby ) +
-			' with an expiry time of ' + util.escapeHtml( this.userInfo.blockexpiry ) +
-			' because "<i>' + util.escapeHtml( this.userInfo.blockreason ) + '</i>"<br>'
+			'<strong>' + this.i18nHtml( 'blocked',
+				util.escapeHtml( this.userInfo.blockedby ),
+				util.escapeHtml( this.userInfo.blockexpiry ),
+				'<i>' + util.escapeHtml( this.userInfo.blockreason ) + '</i>'
+			) + '</strong><br>'
 		);
 	}
 
@@ -507,13 +509,13 @@ Inspector.prototype.showGeneral = function () {
 		) +
 		'<br>'
 	)
-	.append( 'Live edits: ' + this.contribs.length.toLocaleString() + '<br>' );
+	.append( this.i18nHtml( 'live edits', this.contribs.length.toLocaleString() ) + '<br>' );
 
 	if ( this.userInfo.editcount !== undefined ) {
 		this.$general.append(
-			'Deleted edits: ' + ( this.userInfo.editcount - this.contribs.length ).toLocaleString(),
+			this.i18nHtml( 'deleted edits', ( this.userInfo.editcount - this.contribs.length ).toLocaleString() ),
 			'<br>',
-			'<b>Total edits (including deleted): ' + this.userInfo.editcount.toLocaleString() + '</b>',
+			'<b>' + this.i18nHtml( 'total edits', this.userInfo.editcount.toLocaleString() ) + '</b>',
 			'<br>'
 		);
 	}
@@ -579,14 +581,14 @@ Inspector.prototype.mapRights = function ( logevt ) {
 		} ),
 		msg = [];
 	if ( addedGroups.length > 0 ) {
-		msg.push( 'became ' + this.localizer.listToHtml( addedGroups.map(
+		msg.push( this.i18nHtml( 'became', this.localizer.listToHtml( addedGroups.map(
 			this.localizer.groupColor.bind( this.localizer )
-		) ) );
+		) ) ) );
 	}
 	if ( removedGroups.length > 0 ) {
-		msg.push( 'removed ' + this.localizer.listToHtml( removedGroups.map(
+		msg.push( this.i18nHtml( 'removed', this.localizer.listToHtml( removedGroups.map(
 			this.localizer.groupColor.bind( this.localizer )
-		) ) );
+		) ) ) );
 	}
 	return $( '<li>' ).html(
 		// Permalink requires commit 1b294bd3c538c874156d9f924200cbf659789dfb in MediaWiki core
@@ -718,9 +720,7 @@ Inspector.prototype.realStart = function () {
 				} );
 			} );
 			self.localizer.loadMessages( toLoadMsgs ).done( function () {
-				$( '[data-msg]' ).each( function () {
-					$( this ).text( self.localizer.messages[ this.dataset.msg ] );
-				} );
+				self.translatePage();
 				self.showRights( rights );
 				// The i18n messages are only guaranteed to be loaded at this point
 				self.setStatus( self.i18n( 'loading' ), true );
@@ -855,9 +855,24 @@ Inspector.prototype.onSiteMatrix = function ( sites ) {
 };
 
 /**
+ * Fill the elements with a data-msg attribute with their localized messages.
+ *
+ * @private
+ */
+Inspector.prototype.translatePage = function () {
+	var messages = this.localizer.messages;
+	$( '[data-msg]' ).each( function () {
+		$( this ).text( messages[ this.dataset.msg ] );
+	} );
+};
+
+/**
  * Actually initialize the inspector.
  */
 Inspector.prototype.start = function () {
+	// Localize the form without waiting for the wiki messages
+	this.localizer.loadCustomMessages( this.localizer.language )
+	.done( this.translatePage.bind( this ) );
 	this.dataGetter.siteMatrix().done( this.onSiteMatrix.bind( this ) );
 };
 

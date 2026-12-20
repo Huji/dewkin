@@ -78,19 +78,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 		</noscript>
 		<form id="form">
 			<div class="mb-3">
-				<label for="u" class="form-label">User name</label>
+				<label for="u" class="form-label" data-msg="user name">User name</label>
 				<input type="text" class="form-control" required id="u" name="u" autocomplete="off" list="user-suggestions" placeholder="Jimbo Wales">
 				<datalist id="user-suggestions"></datalist>
 			</div>
 			<div class="mb-3">
-				<label for="p" class="form-label">Project</label>
+				<label for="p" class="form-label" data-msg="project">Project</label>
 				<input type="text" class="form-control" required id="p" name="p" autocomplete="off" list="project-suggestions" placeholder="enwiki">
 				<datalist id="project-suggestions"></datalist>
 			</div>
-			<p class="form-text">All contributions of the user are loaded, which can take a while for very active accounts.</p>
+			<p class="form-text" data-msg="form note">All contributions of the user are loaded, which can take a while for very active accounts.</p>
 			<button type="submit" class="btn btn-primary w-100" id="init">
 				<i class="bi bi-search" aria-hidden="true"></i>
-				<span>Inspect</span>
+				<span data-msg="inspect">Inspect</span>
 			</button>
 		</form>
 	</div>
@@ -133,8 +133,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 		<table id="tags-table" class="table table-sm table-hover align-middle">
 			<thead>
 				<tr>
-					<th scope="col">Tag</th>
-					<th scope="col">Edits</th>
+					<th scope="col" data-msg="tag">Tag</th>
+					<th scope="col" data-msg="edits">Edits</th>
 				</tr>
 			</thead>
 			<tbody>
