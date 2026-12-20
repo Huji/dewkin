@@ -20,6 +20,18 @@ module.exports = [
 			jsdoc: { mode: 'typescript' }
 		},
 		rules: {
+			// Inline callbacks are exempt; named functions and methods need documentation
+			'jsdoc/require-jsdoc': [
+				'error',
+				{
+					require: {
+						FunctionDeclaration: true,
+						MethodDefinition: true,
+						FunctionExpression: true
+					},
+					contexts: [ 'Property > FunctionExpression', 'AssignmentExpression > FunctionExpression' ]
+				}
+			],
 			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'JQuery' ] } ],
 			indent: [
 				'error',
