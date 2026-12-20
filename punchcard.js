@@ -48,8 +48,8 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 		.attr( 'width', w )
 		.attr( 'height', h );
 
-	x = d3.scale.linear().domain( [ 0, 23 ] ).range( [ leftPad, w - pad ] );
-	y = d3.scale.linear().domain( [ 0, 6 ] ).range( [ pad, h - pad * 2 ] );
+	x = d3.scaleLinear().domain( [ 0, 23 ] ).range( [ leftPad, w - pad ] );
+	y = d3.scaleLinear().domain( [ 0, 6 ] ).range( [ pad, h - pad * 2 ] );
 
 	/**
 	 * Format an hour of the day, e.g. 12a or 3p.
@@ -61,22 +61,19 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 		return ( d % 12 === 0 ? 12 : d % 12 ) + ( d > 11 ? 'p' : 'a' );
 	};
 
-	xAxis = d3.svg.axis().scale( x ).orient( 'bottom' )
+	xAxis = d3.axisBottom( x )
 		.ticks( 24 )
 		.tickFormat( hour );
 
-	yAxis = d3.svg.axis().scale( y ).orient( 'left' )
+	yAxis = d3.axisLeft( y )
 		.ticks( 7 )
 		.tickFormat( function ( d ) {
 			return weekdays[ d ];
 		} );
 
-	tip = d3.tip()
-		.attr( 'class', 'svg-tip' )
-		.offset( [ -10, 0 ] )
-		.html( function ( d ) {
-			return nedits( d[ 2 ] );
-		} );
+	tip = window.charts.tip( function ( d ) {
+		return nedits( d[ 2 ] );
+	} );
 
 	svg.append( 'g' )
 		.attr( 'class', 'axis x-axis' )
@@ -88,13 +85,11 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 		.attr( 'transform', 'translate(' + ( leftPad - pad ) + ', 0)' )
 		.call( yAxis );
 
-	svg.call( tip );
-
 	maxR = d3.max( data, function ( d ) {
 		return d[ 2 ];
 	} );
 
-	r = d3.scale.sqrt()
+	r = d3.scaleSqrt()
 		.domain( [ 0, maxR ] )
 		.range( [ 0, 18 ] );
 
