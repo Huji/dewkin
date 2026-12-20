@@ -176,7 +176,7 @@ async function open( env, options ) {
 				route.fulfill( { json: body, headers: { 'Access-Control-Allow-Origin': '*' } } ) :
 				route.fulfill( { status: 500, body: 'error', headers: { 'Access-Control-Allow-Origin': '*' } } );
 		}
-		if ( /tile\.openstreetmap\.org$/.test( url.hostname ) ) {
+		if ( /(^|\.)tile\.openstreetmap\.org$|^commons\.wikimedia\.org$/.test( url.hostname ) ) {
 			return route.fulfill( { body: png, contentType: 'image/png' } );
 		}
 		problems.push( 'unexpected request: ' + url.href );
@@ -257,6 +257,20 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 			return document.activeElement.getAttribute( 'tabindex' );
 		} ), '0' );
 		assert.equal( await page.locator( '#month-chart rect.bar[tabindex="0"]' ).count(), 1 );
+		assert.deepEqual( opened.problems, [] );
+		await page.context().close();
+	} );
+
+	await t.test( 'the map tab shows a marker for a page with coordinates', async function () {
+		opened = await open( env, {} );
+		page = opened.page;
+		await page.waitForSelector( '#general', { state: 'attached' } );
+		await page.waitForFunction( function () {
+			return document.querySelector( '#general' ).textContent.indexOf( 'Total edits' ) !== -1;
+		} );
+		await page.click( 'a[href="#map"]' );
+		await page.waitForSelector( '#map-container .leaflet-marker-icon', { state: 'attached' } );
+		assert.equal( await page.locator( '#map-container .leaflet-marker-icon' ).count(), 1 );
 		assert.deepEqual( opened.problems, [] );
 		await page.context().close();
 	} );
