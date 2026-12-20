@@ -77,6 +77,8 @@ MediaWikiApi.onRetry = null;
  * retried, honoring the Retry-After header when available and backing off otherwise.
  *
  * @param {Object} data Parameters for the request
+ * Failed requests, including those answered with an API error, are rejected.
+ *
  * @return {JQuery.Promise}
  */
 MediaWikiApi.prototype.get = function ( data ) {
@@ -94,7 +96,12 @@ MediaWikiApi.prototype.get = function ( data ) {
 				headers: { 'Api-User-Agent': MediaWikiApi.userAgent },
 				data: $.extend( {}, data, self.defaults )
 			} ).then( function ( result ) {
-				deferred.resolve( result );
+				// The API reports most errors with HTTP 200 and an "error" object
+				if ( result && result.error ) {
+					deferred.reject( result.error );
+				} else {
+					deferred.resolve( result );
+				}
 			}, function ( jqXHR ) {
 				var wait,
 					args = arguments;
