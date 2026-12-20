@@ -1062,6 +1062,9 @@ Localizer.prototype.harvestMonthsAndWeekdays = function () {
 /**
  * Get localized messages from the current instance of DEWKIN.
  *
+ * Messages missing from the requested language, or all of them if its file does not exist,
+ * fall back to English (the fallback is loaded last and never overrides existing messages).
+ *
  * @private
  * @param {string} lang MediaWiki language code
  * @return {JQuery.Promise<void>}
