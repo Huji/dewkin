@@ -34,5 +34,7 @@
 	"bytes with nchanges": "$1 with $2",
 	"no geodata": "No geolocation data about edited pages found.",
 	"loading contribs": "Loading contributions: $1%",
-	"cancel": "Cancel"
+	"cancel": "Cancel",
+	"rate limited": "The server is busy. Retrying in $1 {{PLURAL:$1|second|seconds}}...",
+	"load failed": "Loading failed. Please reload the page to try again."
 }
