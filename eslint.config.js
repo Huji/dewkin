@@ -48,6 +48,24 @@ module.exports = [
 		}
 	},
 	{
+		files: [ 'test/**/*.js' ],
+		languageOptions: {
+			sourceType: 'commonjs',
+			globals: {
+				...require( 'globals' ).node
+			}
+		},
+		rules: {
+			'es-x/no-async-functions': 'off',
+			'jsdoc/require-returns': 'off',
+			'jsdoc/require-param-type': 'off',
+			'jsdoc/no-blank-blocks': 'off',
+			'security/detect-non-literal-fs-filename': 'off',
+			'es-x/no-object-assign': 'off',
+			'no-await-in-loop': 'off'
+		}
+	},
+	{
 		files: [ 'eslint.config.js' ],
 		languageOptions: {
 			globals: {

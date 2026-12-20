@@ -12,8 +12,11 @@ maintainers privately instead (see the Toolforge tool page).
 DEWKIN is a static page: there is no build step.
 
 * Run `npm ci` once, then `npm test` before sending a pull request. It runs
-  ESLint (`npm run lint`) and the i18n message check (`npm run banana`).
-  Continuous integration runs the same command.
+  ESLint (`npm run lint`), the i18n message check (`npm run banana`) and the
+  unit tests (`npm run unit`, using Node's built-in test runner). Continuous
+  integration runs the same command.
+* Unit tests live in `test/`. `main.js` exposes its internals to them only when
+  loaded by Node (see the end of the file); add tests for new pure logic.
 * To try the app, serve the folder over HTTP. Opening `index.html` directly
   (`file://`) does not work, because the translation files cannot be loaded.
   Permalinks are path-based (`/User_name@enwiki`), so the server must fall back
