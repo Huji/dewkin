@@ -941,6 +941,9 @@ Localizer.prototype.parseMsg = function ( msg ) {
 			return el;
 		}
 	} );
+	// Input comes from i18n messages; every group is delimited by literal characters, so
+	// matching is linear in practice.
+	// eslint-disable-next-line security/detect-unsafe-regex
 	regex = /\{\{PLURAL:(-?\d+(?:\.\d+)?)\|([^|]*)(?:\|([^|]*))?\}\}/g;
 	msg = msg.replace( regex, function ( el, p1, p2, p3 ) {
 		return parseFloat( p1 ) === 1 ? p2 : ( p3 || p2 );
@@ -1153,6 +1156,7 @@ function Inspector( config ) {
  * Shorthand for this.localizer.i18n().
  *
  * @private
+ * @return {string}
  */
 Inspector.prototype.i18n = function () {
 	return this.localizer.i18n.apply( this.localizer, arguments );
@@ -1325,7 +1329,9 @@ Inspector.prototype.generateNamespacesChart = function () {
 			nsChart.svg.attr( 'width', 340 );
 			nsChart.g.selectAll( 'path' )
 				.interrupt()
-				.filter( function () { return this !== self; } )
+				.filter( function () {
+					return this !== self;
+				} )
 				.classed( 'selected', false )
 				.attr( 'd', nsChart.arc );
 			self
@@ -1576,7 +1582,7 @@ Inspector.prototype.showGeneral = function () {
 	.append(
 		this.i18n( 'executed in',
 			this.i18n( 'duration-seconds',
-				Math.floor( ( new Date().getTime() - this.startDate.getTime() ) / 10 ) / 100
+				Math.floor( ( Date.now() - this.startDate.getTime() ) / 10 ) / 100
 			)
 		)
 	);

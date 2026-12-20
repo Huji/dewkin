@@ -46,7 +46,9 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 
 	pie = d3.layout.pie()
 		.sort( null )
-		.value( function ( d ) { return d.value; } );
+		.value( function ( d ) {
+			return d.value;
+		} );
 
 	svg = d3.select( selector )
 		.append( 'svg' )
@@ -66,19 +68,25 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 			.data( pie( data ) )
 		.enter().append( 'g' )
 			.attr( 'class', 'leg' )
-			.attr( 'transform', function ( d, i ) { return 'translate(0,' + i * 20 + ')'; } );
+			.attr( 'transform', function ( d, i ) {
+				return 'translate(0,' + i * 20 + ')';
+			} );
 
 	u.append( 'circle' )
 		.attr( 'cx', 9 )
 		.attr( 'cy', 9 )
 		.attr( 'r', 5 )
-		.attr( 'fill', function ( d ) { return d.data.color; } );
+		.attr( 'fill', function ( d ) {
+			return d.data.color;
+		} );
 
 	u.append( 'text' )
 		.attr( 'x', 20 )
 		.attr( 'y', 9 )
 		.attr( 'dy', '.35em' )
-		.text( function ( d ) { return d.data.label; } );
+		.text( function ( d ) {
+			return d.data.label;
+		} );
 
 	g = chart.selectAll( '.arc' )
 			.data( pie( data ) )
@@ -87,7 +95,9 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 
 	paths = g.append( 'path' )
 		.attr( 'd', arc )
-		.attr( 'fill', function ( d ) { return d.data.color; } )
+		.attr( 'fill', function ( d ) {
+			return d.data.color;
+		} )
 		.on( 'mouseover', function ( d ) {
 			var leg;
 
@@ -96,7 +106,9 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 				.attr( 'd', arcOver );
 
 			leg = u
-				.filter( function ( dd ) { return dd.data.id === d.data.id; } );
+				.filter( function ( dd ) {
+					return dd.data.id === d.data.id;
+				} );
 
 			leg.selectAll( 'text' )
 				.attr( 'font-weight', 'bold' );
@@ -119,7 +131,9 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 			}
 
 			leg = u
-				.filter( function ( dd ) { return dd.data.id === d.data.id; } );
+				.filter( function ( dd ) {
+					return dd.data.id === d.data.id;
+				} );
 
 			leg.selectAll( 'text' )
 				.attr( 'font-weight', null );
