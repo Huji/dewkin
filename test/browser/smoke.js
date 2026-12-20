@@ -242,6 +242,17 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		await page.context().close();
 	} );
 
+	await t.test( 'clicking a slice lists the top edited pages of the namespace', async function () {
+		opened = await open( env, {} );
+		page = opened.page;
+		await page.waitForSelector( '#ns-chart .arc path' );
+		await page.locator( '#ns-chart .arc path' ).first().dispatchEvent( 'click' );
+		await page.waitForSelector( '#top-edited li a' );
+		assert.match( await page.locator( '#top-edited a' ).first().getAttribute( 'href' ), /\/wiki\/Alpha|\/wiki\/Beta%3F/ );
+		assert.deepEqual( opened.problems, [] );
+		await page.context().close();
+	} );
+
 	await t.test( 'chart tooltips follow the mouse and the keyboard', async function () {
 		opened = await open( env, {} );
 		page = opened.page;
