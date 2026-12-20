@@ -585,14 +585,6 @@ DataGetter.prototype = {
 		} );
 	},
 
-	votes: function () {
-		return $.getJSON( 'https://tools.wmflabs.org/octodata/sucker.php', {
-			action: 'votelookup',
-			username: this.user,
-			groupby: 'ballot'
-		} );
-	},
-
 	geoData: function ( contribs ) {
 		var geodata, titles, getGeodataRecursive,
 			occurr = {},
@@ -1106,7 +1098,7 @@ Localizer.prototype.getEssentialMessages = function () {
 		'minutes', 'hours', 'days', 'weeks', 'months', 'years' ]
 		// miscellaneous
 		.concat( [ 'and', 'comma-separator', 'colon-separator', 'word-separator', 'parentheses',
-			'percent', 'diff', 'nchanges', 'size-bytes', 'tags-hitcount' ] )
+			'percent', 'nchanges', 'size-bytes', 'tags-hitcount' ] )
 		.concat( Localizer.weekdays )
 		.concat( Localizer.weekdaysShort )
 		.concat( Localizer.months );
@@ -1141,7 +1133,6 @@ Localizer.prototype.i18n = function ( msg ) {
  * @param {JQuery} config.$topEdited Container for the '(top) edited in namespace' list
  * @param {JQuery} config.$editSummary Element of the 'edit summary' tab
  * @param {JQuery} config.$tagsTable Table element for edit tags
- * @param {JQuery} config.$votes Element of the 'votes' tab
  */
 function Inspector( config ) {
 	this.dataGetter = new DataGetter( {
@@ -1156,7 +1147,6 @@ function Inspector( config ) {
 	this.$topEdited = config.$topEdited;
 	this.$editSummary = config.$editSummary;
 	this.$tagsTable = config.$tagsTable;
-	this.$votes = config.$votes;
 }
 
 /**
@@ -1367,105 +1357,6 @@ Inspector.prototype.generateNamespacesChart = function () {
 			).show( 'fast' );
 		}
 	} );
-};
-
-/**
- * @typedef {Object} Vote
- * @property {string} vt_diff
- * @property {string} vt_timestamp
- * @property {string} s_name
- */
-
-/**
- * @typedef {Object} Poll
- * @property {string} b_project
- * @property {string} b_url
- * @property {string} b_title
- * @property {Vote[]} votes
- */
-
-/**
- * Get a <li> element representing a vote.
- *
- * @private
- * @param {Poll} poll
- * @param {Vote} vote
- * @return {JQuery} The list item
- */
-Inspector.prototype.getVoteItem = function ( poll, vote ) {
-	return $( '<li>' )
-		.html(
-			this.i18n(
-				'voted for',
-				new Date( vote.vt_timestamp ).toUTCString(),
-				util.escapeHtml( vote.s_name ),
-				$( '<a>' )
-				.attr( {
-					href: poll.b_project + '?diff=' + vote.vt_diff,
-					title: this.i18n( 'diff on project', vote.vt_diff, poll.b_project )
-				} )
-				.text( this.i18n( 'diff' ) )
-				.get( 0 ).outerHTML
-			)
-		);
-};
-
-/**
- * Get an element representing a list of votes.
- *
- * @private
- * @param {Poll} poll
- * @return {JQuery} An unordered list of votes, or a placeholder if empty
- */
-Inspector.prototype.mapVotes = function ( poll ) {
-	if ( poll.votes.length === 0 ) {
-		return $( '<p>' ).text( this.i18n( 'did not vote' ) );
-	}
-
-	return $( '<ul>' )
-		.append( poll.votes.map( this.getVoteItem.bind( this, poll ) ) );
-};
-
-/**
- * Get an array of jQuery objects representing a poll.
- *
- * @private
- * @param {Poll} poll
- * @return {[JQuery, JQuery]} jQuery objects for heading and votes respectively
- */
-Inspector.prototype.mapPoll = function ( poll ) {
-	return [
-		$( '<h3>' ).append(
-			$( '<a>' )
-			.attr( {
-				href: poll.b_url,
-				title: poll.b_title
-			} )
-			.text( poll.b_title )
-		),
-		this.mapVotes( poll )
-	];
-};
-
-/**
- * Generate information for the votes tab.
- *
- * @private
- * @param {Object} result Object with votelookup
- */
-Inspector.prototype.showVotes = function ( result ) {
-	this.$votes
-	.append( $.map( result.votelookup.ballots, this.mapPoll.bind( this ) ) );
-};
-
-/**
- * Display a generic error message in the votes tab.
- *
- * @private
- */
-Inspector.prototype.showVotesError = function () {
-	this.$votes
-	.append( $( '<p>' ).text( this.i18n( 'votes-error' ) ) );
 };
 
 /**
@@ -1878,12 +1769,6 @@ Inspector.prototype.realStart = function () {
 					);
 					self.registerMapTab();
 					self.generateMonthsChart();
-					self.dataGetter.votes().done( function ( result ) {
-						self.showVotes( result );
-					} )
-					.fail( function () {
-						self.showVotesError();
-					} );
 					self.dataGetter.uploads().done( function ( uploads ) {
 						self.uploads = uploads;
 						self.showGeneral();
@@ -1926,8 +1811,7 @@ $( document ).ready( function () {
 		$general: $( '#general' ),
 		$topEdited: $( '#top-edited' ),
 		$editSummary: $( '#edit-summary' ),
-		$tagsTable: $( '#tags-table' ),
-		$votes: $( '#votes' )
+		$tagsTable: $( '#tags-table' )
 	} )
 	.start();
 } );

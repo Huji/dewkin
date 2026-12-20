@@ -24,9 +24,5 @@
 	"nedits bold": "<strong>$1</strong> {{PLURAL:$1|Änderung|Änderungen}}",
 	"map": "Karte",
 	"bytes with nchanges": "$1 mit $2",
-	"no geodata": "Keine Geodaten zu bearbeiteten Seiten gefunden.",
-	"votes": "Stimmen",
-	"voted for": "$1 - Abgestimmt für $2 ($3)",
-	"diff on project": "diff $1 auf $2",
-	"did not vote": "Hat nicht abgestimmt."
+	"no geodata": "Keine Geodaten zu bearbeiteten Seiten gefunden."
 }
