@@ -31,3 +31,10 @@ test( 'colorFromNamespace falls back to grey', function () {
 	assert.equal( util.colorFromNamespace( 0 ), '#FF5555' );
 	assert.equal( util.colorFromNamespace( 99999 ), '#CCC' );
 } );
+
+test( 'pageUrl encodes title characters that would break the link', function () {
+	var base = 'https://en.wikipedia.org/wiki/';
+	assert.equal( util.pageUrl( base, 'What?' ), base + 'What%3F' );
+	assert.equal( util.pageUrl( base, 'C# 100%' ), base + 'C%23_100%25' );
+	assert.equal( util.pageUrl( base, 'User:A/b c' ), base + 'User:A/b_c' );
+} );

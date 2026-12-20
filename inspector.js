@@ -321,7 +321,7 @@ Inspector.prototype.generateNamespacesChart = function () {
 					$.map( te[ 0 ], function ( v, k ) {
 						return $( '<a>' )
 							.text( k )
-							.attr( 'href', inspector.wikipath + k )
+							.attr( 'href', util.pageUrl( inspector.wikipath, k ) )
 							.appendTo( '<li>' + v + ' - </li>' )
 							.parent();
 					} )
@@ -424,7 +424,7 @@ Inspector.prototype.registerMapTab = function () {
 					} )
 					.addTo( map )
 					.bindPopup(
-						'<strong><a href="' + util.escapeHtml( self.wikipath + encodeURIComponent( marker.title ) ) + '">' +
+						'<strong><a href="' + util.escapeHtml( util.pageUrl( self.wikipath, marker.title ) ) + '">' +
 						util.escapeHtml( marker.title ) +
 						'</a></strong><br>' +
 						self.i18nHtml( 'bytes with nchanges', sizediff, edits )

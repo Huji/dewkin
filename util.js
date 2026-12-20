@@ -26,6 +26,19 @@ var dk = window.dewkin = window.dewkin || {};
 var util = {
 
 	/**
+	 * Build the URL of a page, encoding characters such as ?, # and % that would otherwise
+	 * end or change the path. Slashes and colons stay readable, as they are in wiki URLs.
+	 *
+	 * @param {string} wikipath Base address of pages, ending in "/wiki/"
+	 * @param {string} title Full page title
+	 * @return {string} Unescaped URL: escape it with escapeHtml before putting it in HTML
+	 */
+	pageUrl: function ( wikipath, title ) {
+		return wikipath + encodeURIComponent( title.replace( / /g, '_' ) )
+			.replace( /%2F/g, '/' ).replace( /%3A/g, ':' );
+	},
+
+	/**
 	 * Escape a string for safe use in HTML text or double-quoted attribute values.
 	 *
 	 * @param {Mixed} str
