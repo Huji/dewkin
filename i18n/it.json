@@ -34,5 +34,7 @@
 	"bytes with nchanges": "$1 con $2",
 	"no geodata": "Nessun dato di geolocalizzazione trovato per le pagine modificate.",
 	"loading contribs": "Caricamento dei contributi: $1%",
-	"cancel": "Annulla"
+	"cancel": "Annulla",
+	"rate limited": "Il server è occupato. Nuovo tentativo tra $1 {{PLURAL:$1|secondo|secondi}}...",
+	"load failed": "Caricamento non riuscito. Ricarica la pagina per riprovare."
 }

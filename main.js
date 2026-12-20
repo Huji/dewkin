@@ -308,18 +308,66 @@ function MediaWikiApi( url ) {
 }
 
 /**
+ * Maximum number of times a throttled request is retried.
+ *
+ * @type {number}
+ */
+MediaWikiApi.maxRetries = 5;
+
+/**
+ * Called before a throttled request is retried.
+ *
+ * @type {Function|null}
+ * @param {number} seconds Delay before the retry
+ */
+MediaWikiApi.onRetry = null;
+
+/**
  * Send a GET request to the MediaWiki API.
+ *
+ * Requests that are throttled (HTTP 429), temporarily unavailable (503), or that fail
+ * without a readable response (status 0, e.g. a 429 sent without CORS headers) are
+ * retried, honoring the Retry-After header when available and backing off otherwise.
  *
  * @param {Object} data Parameters for the request
  * @return {JQuery.Promise}
  */
 MediaWikiApi.prototype.get = function ( data ) {
-	return $.ajax( {
-		dataType: 'json',
-		type: 'GET',
-		url: this.url,
-		data: $.extend( {}, data, this.defaults )
-	} );
+	var self = this,
+		deferred = $.Deferred(),
+		attempt = 0,
+		send = function () {
+			$.ajax( {
+				dataType: 'json',
+				type: 'GET',
+				url: self.url,
+				data: $.extend( {}, data, self.defaults )
+			} ).then( function ( result ) {
+				deferred.resolve( result );
+			}, function ( jqXHR ) {
+				var wait,
+					args = arguments;
+				if (
+					[ 0, 429, 503 ].indexOf( jqXHR.status ) !== -1 &&
+					attempt < MediaWikiApi.maxRetries
+				) {
+					wait = parseInt( jqXHR.getResponseHeader( 'Retry-After' ), 10 );
+					if ( !( wait > 0 ) ) {
+						wait = Math.pow( 2, attempt + 1 );
+					}
+					wait = Math.min( wait, 60 );
+					attempt++;
+					if ( MediaWikiApi.onRetry ) {
+						MediaWikiApi.onRetry( wait );
+					}
+					setTimeout( send, wait * 1000 );
+				} else {
+					deferred.reject.apply( deferred, args );
+				}
+			} );
+		};
+	send();
+	return deferred.promise();
 };
 
 /**
@@ -1734,6 +1782,9 @@ Inspector.prototype.showEditSummary = function () {
 Inspector.prototype.realStart = function () {
 	var self = this;
 	self.startDate = new Date();
+	MediaWikiApi.onRetry = function ( seconds ) {
+		self.setStatus( self.i18n( 'rate limited', seconds ), true );
+	};
 	self.dataGetter.namespaces().done( function ( namespaces ) {
 		var toLoadMsgs;
 		self.namespaces = namespaces;
@@ -1760,6 +1811,9 @@ Inspector.prototype.realStart = function () {
 				// The i18n messages are only guaranteed to be loaded at this point
 				self.setStatus( self.i18n( 'loading' ), true );
 				self.dataGetter.contribs( self.onContribsProgress.bind( self ) )
+				.fail( function () {
+					self.setStatus( self.i18n( 'load failed' ), false );
+				} )
 				.done( function ( userData ) {
 					self.setStatus( '', false );
 					self.contribs = userData.contribs;

@@ -34,5 +34,7 @@
 	"bytes with nchanges": "Tooltip for map markers representing edits by the inspected user: $1 is the number of changed bytes, $2 the number of edits",
 	"no geodata": "Message shown when the 'Map' tab is empty",
 	"loading contribs": "Status bar message while the user's contributions are loading. $1 is the percentage completed, in steps of 5.",
-	"cancel": "Label of the button that cancels loading and returns to the form"
+	"cancel": "Label of the button that cancels loading and returns to the form",
+	"rate limited": "Status bar message when the API asks us to slow down. $1 is the number of seconds before the request is retried.",
+	"load failed": "Status bar message when loading the user's data failed after retries"
 }
