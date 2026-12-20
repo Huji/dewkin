@@ -2,7 +2,9 @@
 
 var test = require( 'node:test' ),
 	assert = require( 'node:assert/strict' ),
-	MediaWikiApi = require( './helpers.js' ).MediaWikiApi;
+	helpers = require( './helpers.js' ),
+	MediaWikiApi = helpers.MediaWikiApi,
+	DataGetter = helpers.DataGetter;
 
 /**
  * Replace $.ajax and setTimeout with fakes.
@@ -126,4 +128,28 @@ test( 'get rejects a successful response that carries an API error', async funct
 		net = fakeNetwork( [ { data: { error: { code: 'badvalue' } } } ] );
 	await assert.rejects( api.get( {} ), { code: 'badvalue' } );
 	assert.equal( net.requests.length, 1 );
+} );
+
+test( 'rightsLog follows continuation and drops entries without group changes', async function () {
+	var calls = [],
+		pages = [
+			{ query: { logevents: [ { params: { oldgroups: [], newgroups: [ 'sysop' ] } }, { params: {} } ] },
+				continue: { lecontinue: 'x' } },
+			{ query: { logevents: [ { params: { oldgroups: [ 'sysop' ], newgroups: [] } } ] } }
+		],
+		getter = new DataGetter( {
+			localApi: {
+				/**
+				 * @param params
+				 */
+				get: function ( params ) {
+					calls.push( params );
+					return Promise.resolve( pages.shift() );
+				}
+			}
+		} ),
+		events = await getter.rightsLog();
+	assert.equal( events.length, 2 );
+	assert.equal( calls[ 1 ].lecontinue, 'x' );
+	assert.equal( calls[ 1 ].letype, 'rights' );
 } );
