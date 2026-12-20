@@ -18,6 +18,11 @@ DEWKIN is a static page: there is no build step.
 * Unit tests live in `test/`. The app is split into
   scripts (`util.js`, `stats.js`, `api.js`, `localizer.js`, `inspector.js`) sharing the
   `window.dewkin` namespace; `test/helpers.js` loads them in Node. Add tests for new pure logic.
+* `npm run smoke` loads the real page in headless Chromium against mocked API responses and
+  checks the tabs, the General tab, the charts and the status bar. It is not part of `npm test`.
+  Run `npx playwright install chromium` once (or set `PW_CHANNEL=chrome` to use an installed
+  Chrome). The CDN libraries are served from `node_modules`, so keep the devDependency versions
+  of jquery, bootstrap, bootstrap-icons, d3, d3-tip and leaflet equal to those in `index.html`.
 * To try the app, serve the folder over HTTP. Opening `index.html` directly
   (`file://`) does not work, because the translation files cannot be loaded.
   Permalinks are path-based (`/User_name@enwiki`), so the server must fall back
