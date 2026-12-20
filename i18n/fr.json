@@ -5,7 +5,6 @@
 		]
 	},
 	"loading": "Chargement…",
-	"coming soon": "Bientôt disponible ! :)",
 	"overview": "Vue générale",
 	"registration date": "Date d'inscription",
 	"first edit": "Première édition",
@@ -15,7 +14,6 @@
 	"edited in ns": "$1 {{PLURAL:$1|page éditée|pages éditées}} dans l'espace de noms \"$2\"",
 	"top edited in ns": "{{PLURAL:$1|La page éditée|Les $1 premières pages éditées}} dans l'espace de noms \"$2\"",
 	"executed in": "Exécuté en $1.",
-	"advanced": "Avancé",
 	"edit summary": "Édition de résumé",
 	"edit summary desc": "Cet onglet affiche des statistiques sur l'utilisation du résumé de modification par l'utilisateur.",
 	"edit summary percent": "Modifications avec résumé non vide: $1",
@@ -24,7 +22,6 @@
 	"no log entries": "Aucune entrée de journal trouvée.",
 	"tags": "Balises",
 	"tags desc": "Le tableau suivant présente les balises de modification par nombre de modifications affectées. Chaque modification peut avoir un nombre entier de balises.",
-	"files": "Fichiers importés",
 	"code": "Code",
 	"code desc": "Cet onglet affiche des informations sur les langages de programmation dans lesquels l'utilisateur a contribué.",
 	"punchcard": "Carte perforée",
