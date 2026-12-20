@@ -965,7 +965,12 @@ Localizer.prototype.loadCustomMessages = function ( lang ) {
 	var self = this;
 	// Only base-language files are shipped, so 'en-US' is requested as 'en'
 	lang = lang.split( '-' )[ 0 ].toLowerCase();
-	return $.get( 'i18n/' + lang + '.json' )
+	// Always revalidate: browsers may otherwise serve a stale file for days after an update
+	return $.ajax( {
+		url: 'i18n/' + lang + '.json',
+		dataType: 'json',
+		headers: { 'Cache-Control': 'no-cache' }
+	} )
 	.then( function ( data ) {
 		self.messages = $.extend( {}, data, self.messages );
 		if ( lang !== self.fallback ) {
