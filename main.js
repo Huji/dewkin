@@ -585,29 +585,54 @@ DataGetter.prototype = {
 		return getContribsRecursive();
 	},
 
+	/**
+	 * Fetch interface messages from the wiki.
+	 *
+	 * User group messages (group-*-member) often contain magic words such as
+	 * {{GENDER:$1|administrator}}, so they are expanded by the API for the inspected user.
+	 * Other messages take their parameters client-side and are fetched unparsed.
+	 *
+	 * @param {string} lang
+	 * @param {string[]} msgs Message keys
+	 * @return {JQuery.Promise<Object>}
+	 */
 	messages: function ( lang, msgs ) {
 		var getMessagesRecursive,
 			self = this,
-			messages = {};
+			messages = {},
+			isGroup = function ( msg ) {
+				return /^group-.+-member$/.test( msg );
+			},
+			batches = [];
 
-		msgs = msgs.slice(); // clone
+		function addBatches( list, extra ) {
+			list = list.slice(); // clone
+			while ( list.length > 0 ) {
+				batches.push( { msgs: list.splice( 0, 50 ), extra: extra } );
+			}
+		}
+		addBatches( msgs.filter( function ( msg ) {
+			return !isGroup( msg );
+		} ), {} );
+		addBatches( msgs.filter( isGroup ), { amenableparser: 1, amargs: self.user } );
 
 		getMessagesRecursive = function () {
-			return self.localApi.get( {
+			var batch = batches.shift();
+			if ( !batch ) {
+				return messages;
+			}
+			return self.localApi.get( $.extend( {
 				action: 'query',
 				formatversion: '2',
 				meta: 'allmessages',
 				amlang: lang,
-				ammessages: msgs.splice( 0, 50 ).join( '|' )
-			} )
+				ammessages: batch.msgs.join( '|' )
+			}, batch.extra ) )
 			.then( function ( data ) {
 				( data.query.allmessages || [] ).forEach( function ( v ) {
 					messages[ v.name ] = v.content;
 				} );
-				if ( msgs.length > 0 ) {
-					return getMessagesRecursive();
-				}
-				return messages;
+				return getMessagesRecursive();
 			} );
 		};
 
