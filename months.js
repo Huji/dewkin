@@ -99,7 +99,7 @@ window.charts.months = function ( data, namespaces, colors ) {
 		.direction( 'e' )
 		.offset( [ 0, 6 ] )
 		.html( function ( d ) {
-			return d.ns + ': ' + d.y;
+			return d3.select( document.createElement( 'div' ) ).text( d.ns ).html() + ': ' + d.y;
 		} );
 
 	svg = d3.select( '#month-chart' )
