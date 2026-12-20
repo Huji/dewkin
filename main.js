@@ -263,6 +263,13 @@ function longestStreak( array ) {
 	var prev = [],
 		cur = [],
 		cc = array.slice(),
+		/**
+		 * Whether two day timestamps are the same day or consecutive days.
+		 *
+		 * @param {number} d1 Earlier timestamp
+		 * @param {number} d2 Later timestamp
+		 * @return {boolean}
+		 */
 		sameOrNext = function ( d1, d2 ) {
 			return d1 === d2 || ( d2 - d1 === 86400000 );
 		};
@@ -336,6 +343,9 @@ MediaWikiApi.prototype.get = function ( data ) {
 	var self = this,
 		deferred = $.Deferred(),
 		attempt = 0,
+		/**
+		 * Send the request, scheduling a retry if it is throttled.
+		 */
 		send = function () {
 			$.ajax( {
 				dataType: 'json',
@@ -471,6 +481,11 @@ DataGetter.prototype = {
 		} );
 	},
 
+	/**
+	 * Fetch the project database names and their URLs from the site matrix.
+	 *
+	 * @return {JQuery.Promise<Object<string,string>>} Map of database names to site URLs
+	 */
 	siteMatrix: function () {
 		return this.globalApi.get( {
 			action: 'sitematrix',
@@ -496,6 +511,11 @@ DataGetter.prototype = {
 		} );
 	},
 
+	/**
+	 * Fetch the namespaces of the inspected wiki, without the 'Special' namespace.
+	 *
+	 * @return {JQuery.Promise<Object>} Map of namespace IDs to namespace information
+	 */
 	namespaces: function () {
 		return this.localApi.get( {
 			action: 'query',
@@ -510,9 +530,20 @@ DataGetter.prototype = {
 		} );
 	},
 
+	/**
+	 * Fetch the names of all files uploaded by the user.
+	 *
+	 * @return {JQuery.Promise<string[]>}
+	 */
 	uploads: function () {
 		var self = this,
 		uploads = [],
+		/**
+		 * Fetch one batch of uploads and the following ones until none are left.
+		 *
+		 * @param {Object} [continuation] Continuation parameters from the previous response
+		 * @return {JQuery.Promise<string[]>} All uploaded file names
+		 */
 		getUploadsRecursive = function ( continuation ) {
 			var params = {
 				action: 'query',
@@ -551,6 +582,12 @@ DataGetter.prototype = {
 		var info,
 		self = this,
 		contribs = [],
+		/**
+		 * Fetch one batch of contributions and the following ones until none are left.
+		 *
+		 * @param {Object} [continuation] Continuation parameters from the previous response
+		 * @return {JQuery.Promise<{contribs: Edit[], info: UserInfo}>}
+		 */
 		getContribsRecursive = function ( continuation ) {
 			var params = {
 				action: 'query',
@@ -600,11 +637,23 @@ DataGetter.prototype = {
 		var getMessagesRecursive,
 			self = this,
 			messages = {},
+			/**
+			 * Whether a message is a user group name.
+			 *
+			 * @param {string} msg Message key
+			 * @return {boolean}
+			 */
 			isGroup = function ( msg ) {
 				return /^group-.+-member$/.test( msg );
 			},
 			batches = [];
 
+		/**
+		 * Split message keys into batches of 50, to be fetched in separate requests.
+		 *
+		 * @param {string[]} list Message keys
+		 * @param {Object} extra Additional API parameters for these batches
+		 */
 		function addBatches( list, extra ) {
 			list = list.slice(); // clone
 			while ( list.length > 0 ) {
@@ -616,6 +665,11 @@ DataGetter.prototype = {
 		} ), {} );
 		addBatches( msgs.filter( isGroup ), { amenableparser: 1, amargs: self.user } );
 
+		/**
+		 * Fetch the next batch of messages and the following ones until none are left.
+		 *
+		 * @return {JQuery.Promise<Object>|Object} Map of message keys to message text
+		 */
 		getMessagesRecursive = function () {
 			var batch = batches.shift();
 			if ( !batch ) {
@@ -698,6 +752,11 @@ DataGetter.prototype = {
 			// Don't waste an AJAX request
 			return $.Deferred().resolve( [] ).promise();
 		}
+		/**
+		 * Fetch the coordinates for the next batch of titles and the following ones.
+		 *
+		 * @return {JQuery.Promise<Object[]>} Pages with coordinates
+		 */
 		getGeodataRecursive = function () {
 			// Prevent queries from exceeding the title count limit as well
 			// as the URL length limit for Wikimedia servers
@@ -1313,6 +1372,12 @@ Inspector.prototype.registerTypeahead = function () {
 
 	// suggestions while typing "User name"
 	self.$user.typeahead( {
+		/**
+		 * Suggest user names matching the typed text.
+		 *
+		 * @param {string} query Text typed so far
+		 * @param {Function} process Callback receiving the suggestions
+		 */
 		source: function ( query, process ) {
 			var func,
 				dbName = self.$project.val().trim();
@@ -1332,6 +1397,12 @@ Inspector.prototype.registerTypeahead = function () {
 
 	// suggestions while typing "Project"
 	self.$project.typeahead( {
+		/**
+		 * Suggest project database names.
+		 *
+		 * @param {string} query Text typed so far
+		 * @param {Function} process Callback receiving the suggestions
+		 */
 		source: function ( query, process ) {
 			process( Object.keys( self.sites ) );
 		}
@@ -1836,6 +1907,11 @@ Inspector.prototype.showEditSummary = function () {
 Inspector.prototype.realStart = function () {
 	var self = this;
 	self.startDate = new Date();
+	/**
+	 * Tell the user the server is busy and when the request will be retried.
+	 *
+	 * @param {number} seconds Delay before the retry
+	 */
 	MediaWikiApi.onRetry = function ( seconds ) {
 		self.lastPercent = undefined;
 		self.setStatus( self.i18n( 'rate limited', seconds ), true );
