@@ -23,10 +23,6 @@ body {
 	padding: 1em;
 }
 
-.github-fork-ribbon:before {
-	background-color: #f80;
-}
-
 /* Acronym */
 h1 {
 	font-weight: bold;
@@ -49,14 +45,6 @@ h1 abbr,
 }
 h1:hover span {
 	display: inline;
-}
-
-/* 'feedback' link */
-.jumbotron h1 sub {
-	display: none;
-}
-h1 sub {
-	font-size: 50%;
 }
 
 #form .form-control {
@@ -82,11 +70,35 @@ h1 sub {
 .container.before-tabs + .nav-tabs {
 	display: none;
 }
-footer {
-	float: left;
-	position: static;
-	bottom: 1em;
-	display: none;
+body {
+	/* leave room for the fixed footer */
+	padding-bottom: 3.5em;
+}
+#site-footer {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 1000;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1em;
+	padding: .5em 1em;
+	background: #f5f5f5;
+	border-top: 1px solid #ddd;
+	font-size: 90%;
+}
+#status {
+	flex: 1;
+	min-height: 1.2em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#footer-links a,
+#footer-links #credits {
+	margin-left: 1em;
 }
 
 /* Generic chart styles */
