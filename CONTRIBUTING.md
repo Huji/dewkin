@@ -21,4 +21,4 @@ are the most up to date. Sorry for the inconvenience.
 [strict mode]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
 [CC]: https://www.mediawiki.org/wiki/Manual:Coding_conventions/JavaScript
 [CC-doc]: https://www.mediawiki.org/wiki/Manual:Coding_conventions/JavaScript#Documentation
-[cdnjs]: https://tools.wmflabs.org/cdnjs/
+[cdnjs]: https://cdnjs.toolforge.org/

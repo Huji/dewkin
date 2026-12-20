@@ -1,9 +1,8 @@
 /**
  * DEep WiKi INspector (DEWKIN)
- * Copyright (C) 2013-2015, 2020 Ricordisamoa
+ * Copyright (C) 2013-2026 Ricordisamoa and contributors
  *
  * https://meta.wikimedia.org/wiki/User:Ricordisamoa
- * https://tools.wmflabs.org/ricordisamoa/
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
