@@ -36,7 +36,7 @@ module.exports = [
 		}
 	},
 	{
-		files: [ 'Gruntfile.js', 'eslint.config.js' ],
+		files: [ 'eslint.config.js' ],
 		languageOptions: {
 			globals: {
 				module: 'readonly',

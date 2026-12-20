@@ -3,7 +3,9 @@
 	"version": "0.5.0",
 	"description": "Advanced edit counter for Wikimedia projects, featuring visual data representations.",
 	"scripts": {
-		"test": "grunt test"
+		"lint": "eslint .",
+		"banana": "banana-checker --disallowUnusedTranslations=true i18n/",
+		"test": "npm run lint && npm run banana"
 	},
 	"engines": {
 		"node": ">=20"
@@ -11,9 +13,7 @@
 	"devDependencies": {
 		"eslint": "^9.39.5",
 		"eslint-config-wikimedia": "^0.33.1",
-		"grunt": "^1.6.3",
-		"grunt-banana-checker": "^0.13.0",
-		"grunt-eslint": "^26.0.0"
+		"grunt-banana-checker": "^0.13.0"
 	},
 	"repository": {
 		"type": "git",
