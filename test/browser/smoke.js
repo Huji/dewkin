@@ -33,9 +33,9 @@ var test = require( 'node:test' ),
 	namespaces = {
 		'-1': { id: -1, name: 'Special' },
 		0: { id: 0, name: '' },
-		1: { id: 1, name: 'Talk' },
-		2: { id: 2, name: 'User' },
-		828: { id: 828, name: 'Module' }
+		1: { id: 1, name: 'بحث' },
+		2: { id: 2, name: 'کاربر' },
+		828: { id: 828, name: 'پودمان' }
 	},
 	titles = [ 'Alpha', 'Talk:Alpha', 'User:Alice/common.js', 'Module:Foo', 'Beta?' ],
 	// 30 edits on consecutive days, so that there is a streak
@@ -219,6 +219,11 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		assert.match( text, /UTC/ );
 
 		assert.ok( await page.locator( '#ns-chart svg path' ).count() > 0, 'namespace chart' );
+		// Names of the wiki (here Persian) are isolated from the numbers next to them
+		text = await page.locator( '#ns-chart .leg text' ).allTextContents();
+		assert.ok( text.some( function ( label ) {
+			return label.indexOf( '\u2068بحث\u2069' ) === 0;
+		} ), 'isolated local name in the legend: ' + text.join( ' | ' ) );
 		assert.ok( await page.locator( '#code-chart svg path' ).count() > 0, 'code chart' );
 		assert.ok( await page.locator( '#month-chart svg rect.bar' ).count() > 0, 'month chart' );
 		await page.click( 'a[href="#punchcard"]' );

@@ -38,3 +38,19 @@ test( 'pageUrl encodes title characters that would break the link', function () 
 	assert.equal( util.pageUrl( base, 'C# 100%' ), base + 'C%23_100%25' );
 	assert.equal( util.pageUrl( base, 'User:A/b c' ), base + 'User:A/b_c' );
 } );
+
+/**
+ * Wrap text in bidirectional isolates.
+ *
+ * @param {string} s
+ * @return {string}
+ */
+function isolate( s ) {
+	return '\u2068' + s + '\u2069';
+}
+
+test( 'namespaceName isolates names and labels the main namespace', function () {
+	assert.equal( util.namespaceName( { id: 3, name: 'بحث_کاربر' }, '(اصلی)' ), isolate( 'بحث کاربر' ) );
+	assert.equal( util.namespaceName( { id: 3, name: 'User talk' }, '(Main)' ), isolate( 'User talk' ) );
+	assert.equal( util.namespaceName( { id: 0, name: '' }, '(Main)' ), isolate( '(Main)' ) );
+} );

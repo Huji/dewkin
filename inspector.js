@@ -243,7 +243,7 @@ Inspector.prototype.fail = function ( msg ) {
  */
 Inspector.prototype.namespaceName = function ( number ) {
 	return this.namespaces[ number ] ?
-		this.namespaces[ number ].name.replace( /^(Talk)?$/, 'Article $1' ).trim() :
+		util.namespaceName( this.namespaces[ number ], this.i18n( 'blanknamespace' ) ) :
 		( 'ns-' + number );
 };
 

@@ -26,6 +26,23 @@ var dk = window.dewkin = window.dewkin || {};
 var util = {
 
 	/**
+	 * Get the display name of a namespace of the inspected wiki.
+	 *
+	 * The name is wrapped in Unicode bidirectional isolates: wikis whose language is written
+	 * right to left have namespace names that would otherwise reorder the numbers and
+	 * percentages next to them in the (left to right) labels of the charts. SVG text cannot
+	 * contain a <bdi> element, so the isolate characters that <bdi> stands for are used.
+	 *
+	 * @param {{id: number, name: string}} ns Namespace from the site info
+	 * @param {string} main Localized label of the main namespace, whose name is empty
+	 * @return {string} Plain text
+	 */
+	namespaceName: function ( ns, main ) {
+		var name = ns.id === 0 ? main : ns.name;
+		return '\u2068' + name.replace( /_/g, ' ' ).trim() + '\u2069';
+	},
+
+	/**
 	 * Build the URL of a page, encoding characters such as ?, # and % that would otherwise
 	 * end or change the path. Slashes and colons stay readable, as they are in wiki URLs.
 	 *
