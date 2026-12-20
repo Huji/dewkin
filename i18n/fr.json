@@ -33,5 +33,6 @@
 	"loading contribs": "Chargement des contributions : $1 %",
 	"cancel": "Annuler",
 	"rate limited": "Le serveur est occupé. Nouvelle tentative dans $1 {{PLURAL:$1|seconde|secondes}}…",
-	"load failed": "Échec du chargement. Veuillez recharger la page pour réessayer."
+	"load failed": "Échec du chargement. Veuillez recharger la page pour réessayer.",
+	"loading geodata": "Chargement des données de la carte : $1 %"
 }

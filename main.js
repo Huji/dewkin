@@ -664,8 +664,16 @@ DataGetter.prototype = {
 		} );
 	},
 
-	geoData: function ( contribs ) {
-		var geodata, titles, getGeodataRecursive,
+	/**
+	 * Fetch coordinates for the pages the user edited.
+	 *
+	 * @param {Edit[]} contribs
+	 * @param {Function} [onProgress] Called after each batch with the number of titles
+	 *  processed so far and the total number of titles
+	 * @return {JQuery.Promise<Object[]>} Markers, most edited first
+	 */
+	geoData: function ( contribs, onProgress ) {
+		var geodata, titles, totalTitles, getGeodataRecursive,
 			occurr = {},
 			self = this;
 		contribs.forEach( function ( val ) {
@@ -685,6 +693,7 @@ DataGetter.prototype = {
 		} );
 		geodata = [];
 		titles = Object.keys( occurr );
+		totalTitles = titles.length;
 		if ( titles.length === 0 ) {
 			// Don't waste an AJAX request
 			return $.Deferred().resolve( [] ).promise();
@@ -715,6 +724,9 @@ DataGetter.prototype = {
 			} )
 			.then( function ( data ) {
 				geodata = geodata.concat( data.query.pages );
+				if ( onProgress ) {
+					onProgress( totalTitles - titles.length, totalTitles );
+				}
 				if ( titles.length > 0 ) {
 					return getGeodataRecursive();
 				} else {
@@ -1493,9 +1505,19 @@ Inspector.prototype.registerMapTab = function () {
 	$( 'li>a[href="#map"]' )
 	.one( 'shown.bs.tab', function () {
 		$( '#map' ).append( 'Loading geodata...' );
-		self.dataGetter.geoData( filterByNamespace( self.contribs, [ 0, 6 ] ) )
+		self.lastPercent = undefined;
+		self.dataGetter.geoData(
+			filterByNamespace( self.contribs, [ 0, 6 ] ),
+			function ( loaded, total ) {
+				self.showProgress( 'loading geodata', loaded, total, 100 );
+			}
+		)
+		.fail( function () {
+			self.setStatus( self.i18n( 'load failed' ), false );
+		} )
 		.done( function ( geodata ) {
 			var maxEdits, scale, map;
+			self.setStatus( '', false );
 			if ( geodata.length > 0 ) {
 				$( '#map' ).empty()
 				.append( $( '<p>' ).text( self.i18n( 'map desc' ) ) )
@@ -1904,7 +1926,30 @@ Inspector.prototype.setStatus = function ( text, cancellable ) {
 };
 
 /**
- * Report progress while contributions are being fetched, in steps of 5%.
+ * Show progress in the status bar, in steps of 5%.
+ *
+ * The status is only updated when it would change; onRetry resets lastPercent so that the
+ * progress message replaces a "server is busy" message once requests succeed again.
+ *
+ * @private
+ * @param {string} msg Message key; $1 is the percentage
+ * @param {number} loaded Items fetched so far
+ * @param {number|undefined} total Total number of items, if known
+ * @param {number} cap Highest percentage to report before loading finishes
+ */
+Inspector.prototype.showProgress = function ( msg, loaded, total, cap ) {
+	var percent = total ? Math.min( cap, Math.floor( loaded * 100 / total / 5 ) * 5 ) : null;
+	if ( percent !== this.lastPercent ) {
+		this.lastPercent = percent;
+		this.setStatus(
+			percent === null ? this.i18n( 'loading' ) : this.i18n( msg, percent ),
+			true
+		);
+	}
+};
+
+/**
+ * Report progress while contributions are being fetched.
  *
  * The edit count includes deleted edits, which are not returned by the API, so
  * progress is capped at 95% until loading actually finishes.
@@ -1914,16 +1959,7 @@ Inspector.prototype.setStatus = function ( text, cancellable ) {
  * @param {number|undefined} total Total edit count of the user
  */
 Inspector.prototype.onContribsProgress = function ( loaded, total ) {
-	var percent = total ? Math.min( 95, Math.floor( loaded * 100 / total / 5 ) * 5 ) : null;
-	// Only update the status when it would change; onRetry resets lastPercent so that the
-	// progress message replaces a "server is busy" message once requests succeed again
-	if ( percent !== this.lastPercent ) {
-		this.lastPercent = percent;
-		this.setStatus(
-			percent === null ? this.i18n( 'loading' ) : this.i18n( 'loading contribs', percent ),
-			true
-		);
-	}
+	this.showProgress( 'loading contribs', loaded, total, 95 );
 };
 
 /**
