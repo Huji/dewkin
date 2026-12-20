@@ -52,3 +52,20 @@ test( 'every language keeps the parameters of the English messages', function ()
 		} );
 	} );
 } );
+
+test( 'every message used by the page or the scripts exists in English', function () {
+	var en = readI18n( 'en' ),
+		root = path.join( __dirname, '..' ),
+		html = fs.readFileSync( path.join( root, 'index.html' ), 'utf8' ),
+		code = fs.readFileSync( path.join( root, 'inspector.js' ), 'utf8' ),
+		// Wiki messages such as 'colon-separator' are not shipped; ours use spaces or are data-msg
+		used = ( html.match( /data-msg="[^"]+"/g ) || [] ).map( function ( m ) {
+			return m.slice( 10, -1 );
+		} ).concat( ( code.match( /\bi18n(?:Html)?\( '[^']* [^']*'/g ) || [] ).map( function ( m ) {
+			return m.replace( /^[^']*'|'$/g, '' );
+		} ) );
+	assert.ok( used.length > 10 );
+	used.forEach( function ( key ) {
+		assert.ok( key in en, 'missing message: ' + key );
+	} );
+} );

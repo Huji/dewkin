@@ -35,6 +35,18 @@
 	"rate limited": "The server is busy. Retrying in $1 {{PLURAL:$1|second|seconds}}...",
 	"load failed": "Loading failed. Please reload the page to try again.",
 	"loading geodata": "Loading map data: $1%",
+	"user name": "User name",
+	"project": "Project",
+	"inspect": "Inspect",
+	"form note": "All contributions of the user are loaded, which can take a while for very active accounts.",
+	"tag": "Tag",
+	"edits": "Edits",
+	"live edits": "Live edits: $1",
+	"deleted edits": "Deleted edits: $1",
+	"total edits": "Total edits (including deleted): $1",
+	"blocked": "Currently blocked by $1 with an expiry time of $2 because \"$3\"",
+	"became": "became $1",
+	"removed": "removed $1",
 	"no such user": "The user was not found or has no edits on this project.",
 	"unknown project": "Unknown project. Use a wiki ID such as enwiki."
 }

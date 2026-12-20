@@ -4,7 +4,7 @@
 			"Ricordisamoa"
 		]
 	},
-	"loading": "Label of the 'Yes' button after being clicked on",
+	"loading": "Placeholder shown while data is loading, e.g. on the button after it is clicked on",
 	"overview": "Title of the 'Overview' tab",
 	"registration date": "Label for the inspected user's registration date",
 	"first edit": "Label for the inspected user's first known edit",
@@ -35,6 +35,18 @@
 	"rate limited": "Status bar message when the API asks us to slow down. $1 is the number of seconds before the request is retried.",
 	"load failed": "Status bar message when loading the user's data failed after retries",
 	"loading geodata": "Status bar message while the data for the Map tab is loading. $1 is the percentage completed, in steps of 5.",
+	"user name": "Label of the field for the name of the user to inspect",
+	"project": "Label of the field for the ID of the wiki to inspect, e.g. enwiki",
+	"inspect": "Label of the button that starts the inspection",
+	"form note": "Note below the form, warning that loading can be slow",
+	"tag": "Header of the tag name column in the table of edit tags",
+	"edits": "Header of the column with the share of edits in the table of edit tags",
+	"live edits": "Number of the user's edits that have not been deleted. $1 is the number",
+	"deleted edits": "Number of the user's deleted edits. $1 is the number",
+	"total edits": "Total number of edits of the user, including deleted ones. $1 is the number",
+	"blocked": "Shown when the user is blocked. $1 is the blocking user, $2 the expiry time and $3 the reason",
+	"became": "Entry of the rights log. $1 is a list of user groups the user was added to",
+	"removed": "Entry of the rights log. $1 is a list of user groups the user was removed from",
 	"no such user": "Shown when the inspected user does not exist or has not made any edits",
 	"unknown project": "Shown when the project entered in the form is not a known wiki ID"
 }
