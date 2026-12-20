@@ -1961,8 +1961,6 @@ Inspector.prototype.realStart = function () {
 					self.setStatus( '', false );
 					self.contribs = userData.contribs;
 					self.contribs.sort( compareByTimestamp );
-					// eslint-disable-next-line no-console
-					console.log( self.contribs );
 					self.userInfo = userData.info;
 
 					$( '.jumbotron' ).removeClass( 'jumbotron' );
