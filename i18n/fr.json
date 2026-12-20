@@ -37,6 +37,5 @@
 	"votes-error": "Une erreur s'est produite lors de la demande de données de vote.",
 	"voted for": "$1 - Voté pour $2 ($3)",
 	"diff on project": "diff $1 sur $2",
-	"did not vote": "N'a pas voté.",
-	"feedback": "retour d'information"
+	"did not vote": "N'a pas voté."
 }

@@ -28,6 +28,5 @@
 	"votes": "Stemmen",
 	"voted for": "$1 - Gestemd op $2 ($3)",
 	"diff on project": "diff $1 op $2",
-	"did not vote": "Heeft niet gestemd.",
-	"feedback": "feedback"
+	"did not vote": "Heeft niet gestemd."
 }

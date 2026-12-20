@@ -1831,8 +1831,6 @@ Inspector.prototype.realStart = function () {
 				} );
 				self.showRights( rights );
 				self.dataGetter.contribs().done( function ( userData ) {
-					var hideCreditsOnShow;
-
 					self.contribs = userData.contribs;
 					self.contribs.sort( compareByTimestamp );
 					// eslint-disable-next-line no-console
@@ -1858,15 +1856,7 @@ Inspector.prototype.realStart = function () {
 							return self.i18n( 'nedits bold', n );
 						}
 					);
-					hideCreditsOnShow = $( 'li>a[href="#map"],li>a[href="#votes"]' );
-					hideCreditsOnShow.on( 'shown.bs.tab', function () {
-						$( '#credits' ).hide();
-					} );
-					$( 'a[data-toggle="tab"]' ).not( hideCreditsOnShow ).on( 'shown.bs.tab', function () {
-						$( '#credits' ).show();
-					} );
 					self.registerMapTab();
-					$( 'footer' ).show();
 					self.generateMonthsChart();
 					self.dataGetter.votes().done( function ( result ) {
 						self.showVotes( result );

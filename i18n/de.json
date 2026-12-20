@@ -28,6 +28,5 @@
 	"votes": "Stimmen",
 	"voted for": "$1 - Abgestimmt für $2 ($3)",
 	"diff on project": "diff $1 auf $2",
-	"did not vote": "Hat nicht abgestimmt.",
-	"feedback": "feedback"
+	"did not vote": "Hat nicht abgestimmt."
 }
