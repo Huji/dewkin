@@ -315,6 +315,14 @@ function MediaWikiApi( url ) {
 }
 
 /**
+ * Identifies this tool to Wikimedia servers, as their API etiquette asks of API clients.
+ * Browsers do not let scripts set User-Agent, so the Api-User-Agent header is used instead.
+ *
+ * @type {string}
+ */
+MediaWikiApi.userAgent = 'DEWKIN/0.5.0 (https://dewkin.toolforge.org/; https://github.com/Huji/dewkin)';
+
+/**
  * Maximum number of times a throttled request is retried.
  *
  * @type {number}
@@ -351,6 +359,7 @@ MediaWikiApi.prototype.get = function ( data ) {
 				dataType: 'json',
 				type: 'GET',
 				url: self.url,
+				headers: { 'Api-User-Agent': MediaWikiApi.userAgent },
 				data: $.extend( {}, data, self.defaults )
 			} ).then( function ( result ) {
 				deferred.resolve( result );
