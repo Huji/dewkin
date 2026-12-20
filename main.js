@@ -34,7 +34,18 @@ window.charts = {};
 function compareByTimestamp( a, b ) {
 	var ts1 = new Date( a.timestamp ),
 		ts2 = new Date( b.timestamp );
-	return ( ( ts1 < ts2 ) ? -1 : ( ( ts1 > ts2 ) ? 1 : 0 ) );
+	return ( ts1 > ts2 ) - ( ts1 < ts2 );
+}
+
+/**
+ * Append an item to the array stored under a key, creating it if needed.
+ *
+ * @param {Object<string, Array>} map
+ * @param {string} key
+ * @param {*} item
+ */
+function pushTo( map, key, item ) {
+	( map[ key ] = map[ key ] || [] ).push( item );
 }
 
 /**
@@ -48,11 +59,7 @@ function groupByTag( array ) {
 	var contr = {};
 	array.forEach( function ( e ) {
 		( e.tags || [] ).forEach( function ( tag ) {
-			if ( contr[ tag ] ) {
-				contr[ tag ].push( e );
-			} else {
-				contr[ tag ] = [ e ];
-			}
+			pushTo( contr, tag, e );
 		} );
 	} );
 	return contr;
@@ -70,23 +77,14 @@ function groupByMonth( array ) {
 		contr = {},
 		s = {};
 	array.forEach( function ( e ) {
-		var date = new Date( e.timestamp ),
-			code = util.yearMonth( date );
+		var code = util.yearMonth( new Date( e.timestamp ) );
 		if ( firstMonth === undefined || code < firstMonth ) {
 			firstMonth = code;
 		}
-		if ( contr[ code ] ) {
-			contr[ code ].push( e );
-		} else {
-			contr[ code ] = [ e ];
-		}
+		pushTo( contr, code, e );
 	} );
 	util.allMonths( firstMonth ).forEach( function ( e ) {
-		if ( contr[ e ] ) {
-			s[ e ] = contr[ e ];
-		} else {
-			s[ e ] = [];
-		}
+		s[ e ] = contr[ e ] || [];
 	} );
 	return s;
 }
@@ -113,10 +111,7 @@ function groupByProgrammingLanguage( array ) {
 			}
 		}
 		if ( lang ) {
-			if ( !contr[ lang ] ) {
-				contr[ lang ] = [];
-			}
-			contr[ lang ].push( c );
+			pushTo( contr, lang, c );
 		}
 	} );
 	return contr;
@@ -196,33 +191,19 @@ function groupByMonthAndNamespace( array, nsNumbers ) {
  *  value in descending order, and whether more than 30 unique titles were found
  */
 function topEdited( array ) {
-	var titles, occurr, sortedKeys, overflow, sortedOccurr;
-	titles = array.map( function ( e ) {
-		return e.title;
-	} );
-	occurr = {};
-	titles.forEach( function ( e ) {
-		if ( occurr[ e ] ) {
-			occurr[ e ] = occurr[ e ] + 1;
-		} else {
-			occurr[ e ] = 1;
-		}
+	var occurr = {},
+		sortedOccurr = {},
+		sortedKeys;
+	array.forEach( function ( e ) {
+		occurr[ e.title ] = ( occurr[ e.title ] || 0 ) + 1;
 	} );
 	sortedKeys = Object.keys( occurr ).sort( function ( a, b ) {
-		return (
-			( occurr[ a ] > occurr[ b ] ) ? -1 : ( ( occurr[ a ] < occurr[ b ] ) ? 1 : 0 )
-		);
+		return occurr[ b ] - occurr[ a ];
 	} );
-	overflow = false;
-	if ( sortedKeys.length > 30 ) {
-		overflow = true;
-		sortedKeys = sortedKeys.slice( 0, 30 );
-	}
-	sortedOccurr = {};
-	sortedKeys.forEach( function ( e ) {
+	sortedKeys.slice( 0, 30 ).forEach( function ( e ) {
 		sortedOccurr[ e ] = occurr[ e ];
 	} );
-	return [ sortedOccurr, overflow ];
+	return [ sortedOccurr, sortedKeys.length > 30 ];
 }
 
 /**
