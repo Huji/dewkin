@@ -124,8 +124,9 @@ h1 abbr {
 .chart {
 	overflow-x: auto;
 }
-#general {
-	line-height: 1.65;
+#ns-chart svg {
+	max-width: 100%;
+	height: auto;
 }
 #results a:not( .nav-link ):not( :hover ),
 #subject a:not( :hover ) {

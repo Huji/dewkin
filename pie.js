@@ -52,6 +52,7 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 
 	svg = d3.select( selector )
 		.append( 'svg' )
+			.attr( 'viewBox', '0 0 ' + width + ' ' + height )
 			.attr( 'width', width )
 			.attr( 'height', height );
 

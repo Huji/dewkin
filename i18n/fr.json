@@ -13,7 +13,6 @@
 	"longest streak": "La plus longue durée",
 	"edited in ns": "$1 {{PLURAL:$1|page éditée|pages éditées}} dans l'espace de noms \"$2\"",
 	"top edited in ns": "{{PLURAL:$1|La page éditée|Les $1 premières pages éditées}} dans l'espace de noms \"$2\"",
-	"executed in": "Exécuté en $1.",
 	"edit summary": "Édition de résumé",
 	"edit summary desc": "Cet onglet affiche des statistiques sur l'utilisation du résumé de modification par l'utilisateur.",
 	"edit summary percent": "Modifications avec résumé non vide: $1",
@@ -41,12 +40,16 @@
 	"form note": "Toutes les contributions de l’utilisateur sont chargées, ce qui peut prendre un certain temps pour les comptes très actifs.",
 	"tag": "Balise",
 	"edits": "Modifications",
-	"live edits": "Modifications actives : $1",
-	"deleted edits": "Modifications supprimées : $1",
-	"total edits": "Total des modifications (y compris supprimées) : $1",
+	"live edits": "Modifications actives",
+	"deleted edits": "Modifications supprimées",
+	"total edits": "Total des modifications (y compris supprimées)",
 	"blocked": "Actuellement bloqué par $1, avec une expiration le $2, pour le motif « $3 »",
 	"became": "est devenu $1",
 	"removed": "a perdu $1",
 	"no such user": "L’utilisateur est introuvable ou n’a aucune modification sur ce projet.",
-	"unknown project": "Projet inconnu. Utilisez un identifiant de wiki tel que enwiki."
+	"unknown project": "Projet inconnu. Utilisez un identifiant de wiki tel que enwiki.",
+	"group account": "Compte",
+	"group contributions": "Contributions",
+	"group activity": "Activité",
+	"ns chart hint": "Cliquez sur une part pour lister les pages les plus modifiées de cet espace de noms."
 }

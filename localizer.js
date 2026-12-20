@@ -351,7 +351,7 @@ Localizer.months = [
  */
 Localizer.prototype.getEssentialMessages = function () {
 	// time-related messages
-	return [ 'ago', 'just-now', 'seconds', 'duration-seconds',
+	return [ 'ago', 'just-now', 'seconds',
 		'minutes', 'hours', 'days', 'weeks', 'months', 'years' ]
 		// miscellaneous
 		.concat( [ 'and', 'comma-separator', 'colon-separator', 'word-separator', 'parentheses',

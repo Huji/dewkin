@@ -13,7 +13,6 @@
 	"longest streak": "Längste Strähne",
 	"edited in ns": "$1 {{PLURAL:$1|Seite|Seiten}} bearbeitet im Namensraum \"$2\"",
 	"top edited in ns": "Top $1 {{PLURAL:$1|Seite|Seiten}} bearbeitet im Namensraum \"$2\"",
-	"executed in": "Ausgeführt in $1.",
 	"edit summary": "Bearbeitungskommentar",
 	"edit summary desc": "Dieser Bereich zeigt Statistiken zur Benutzung des Bearbeitungskommentars durch den Benutzer.",
 	"edit summary percent": "Bearbeitungen mit nicht-leerem Bearbeitungskommentar: $1",
@@ -41,12 +40,16 @@
 	"form note": "Alle Beiträge des Benutzers werden geladen. Das kann bei sehr aktiven Konten eine Weile dauern.",
 	"tag": "Markierung",
 	"edits": "Bearbeitungen",
-	"live edits": "Aktive Bearbeitungen: $1",
-	"deleted edits": "Gelöschte Bearbeitungen: $1",
-	"total edits": "Bearbeitungen insgesamt (einschließlich gelöschter): $1",
+	"live edits": "Aktive Bearbeitungen",
+	"deleted edits": "Gelöschte Bearbeitungen",
+	"total edits": "Bearbeitungen insgesamt (einschließlich gelöschter)",
 	"blocked": "Derzeit von $1 gesperrt, Sperre läuft ab: $2, Begründung: „$3“",
 	"became": "wurde $1",
 	"removed": "verlor $1",
 	"no such user": "Der Benutzer wurde nicht gefunden oder hat in diesem Projekt keine Bearbeitungen.",
-	"unknown project": "Unbekanntes Projekt. Verwende eine Wiki-ID wie enwiki."
+	"unknown project": "Unbekanntes Projekt. Verwende eine Wiki-ID wie enwiki.",
+	"group account": "Konto",
+	"group contributions": "Beiträge",
+	"group activity": "Aktivität",
+	"ns chart hint": "Klicke auf ein Stück, um die am häufigsten bearbeiteten Seiten dieses Namensraums aufzulisten."
 }

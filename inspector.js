@@ -290,9 +290,7 @@ Inspector.prototype.generateNamespacesChart = function () {
 				.classed( 'selected', false )
 				.attr( 'd', nsChart.arcOver );
 			inspector.$topEdited.hide( 'fast' );
-			nsChart.svg.attr( 'width', 600 );
 		} else {
-			nsChart.svg.attr( 'width', 340 );
 			nsChart.g.selectAll( 'path' )
 				.interrupt()
 				.filter( function () {
@@ -469,106 +467,106 @@ Inspector.prototype.generateMonthsChart = function () {
  * @private
  */
 Inspector.prototype.showGeneral = function () {
-	var firstContribDate, latestContribDate, registrationDate, ls;
+	var self = this,
+		info = this.userInfo,
+		first = this.contribs[ 0 ],
+		last = this.contribs[ this.contribs.length - 1 ],
+		streak = longestStreak( this.contribs ),
+		html = '',
+		/**
+		 * Get a link to an address of the inspected wiki.
+		 *
+		 * @param {string} path Path relative to the page address
+		 * @param {string} msg Message key of the text
+		 * @return {string} HTML
+		 */
+		link = function ( path, msg ) {
+			return '<a href="' + util.escapeHtml( self.wikipath + path ) + '">' + self.i18nHtml( msg ) + '</a>';
+		},
+		/**
+		 * Format a date followed by how long ago it was.
+		 *
+		 * @param {string|Date} date
+		 * @param {number} precision Number of units of the duration
+		 * @return {string} HTML
+		 */
+		when = function ( date, precision ) {
+			date = new Date( date );
+			return util.escapeHtml( self.localizer.formatDate( date ) ) + self.i18nHtml( 'word-separator' ) +
+				self.i18nHtml( 'parentheses',
+					util.escapeHtml( self.localizer.dateDiff( date, new Date(), precision, true ) )
+				);
+		},
+		/**
+		 * Add a titled group of label and value pairs; empty ones are left out.
+		 *
+		 * @param {string} heading Message key
+		 * @param {string[][]} rows Pairs of label and value HTML; a missing value skips the row
+		 */
+		group = function ( heading, rows ) {
+			rows = rows.filter( function ( row ) {
+				return row[ 1 ] !== undefined;
+			} );
+			if ( rows.length ) {
+				html += '<div class="card mb-3"><div class="card-header fw-semibold">' + self.i18nHtml( heading ) +
+					'</div><dl class="card-body row mb-0 py-2">' + rows.map( function ( row ) {
+					return '<dt class="col-sm-5 fw-normal">' + row[ 0 ] + '</dt><dd class="col-sm-7 mb-1">' + row[ 1 ] + '</dd>';
+				} ).join( '' ) + '</dl></div>';
+			}
+		},
+		/**
+		 * Format a number for HTML.
+		 *
+		 * @param {number} n
+		 * @return {string}
+		 */
+		count = function ( n ) {
+			return util.escapeHtml( n.toLocaleString() );
+		};
 
-	if ( 'blockid' in this.userInfo ) {
-		this.$general.append(
-			'<strong>' + this.i18nHtml( 'blocked',
-				util.escapeHtml( this.userInfo.blockedby ),
-				util.escapeHtml( this.userInfo.blockexpiry ),
-				'<i>' + util.escapeHtml( this.userInfo.blockreason ) + '</i>'
-			) + '</strong><br>'
-		);
+	if ( 'blockid' in info ) {
+		html += '<div class="alert alert-warning">' + this.i18nHtml( 'blocked',
+			util.escapeHtml( info.blockedby ),
+			util.escapeHtml( info.blockexpiry ),
+			'<i>' + util.escapeHtml( info.blockreason ) + '</i>'
+		) + '</div>';
 	}
-
-	firstContribDate = new Date( this.contribs[ 0 ].timestamp );
-	latestContribDate = new Date( this.contribs[ this.contribs.length - 1 ].timestamp );
-
-	if ( this.userInfo.registration !== undefined && this.userInfo.registration !== null ) {
-		registrationDate = new Date( this.userInfo.registration );
-
-		this.$general.append(
-			$( '<a>' )
-			.attr( 'href', this.wikipath + 'Special:Log/newusers?user=' + encodeURIComponent( this.user ) )
-			.text( this.i18n( 'registration date' ) ),
-			document.createTextNode(
-				this.i18n( 'colon-separator' ) +
-				this.localizer.formatDate( registrationDate ) +
-				this.i18n( 'word-separator' ) +
-				this.i18n( 'parentheses',
-					this.localizer.dateDiff( registrationDate, new Date(), 4, true )
-				)
-			),
-			'<br>'
-		);
-	}
-
-	this.$general
-	.append(
-		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ 0 ].revid ) + '">' +
-		this.i18nHtml( 'first edit' ) +
-		'</a>' +
-		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( this.localizer.formatDate( firstContribDate ) ) +
-		this.i18nHtml( 'word-separator' ) +
-		this.i18nHtml( 'parentheses',
-			util.escapeHtml( this.localizer.dateDiff( firstContribDate, new Date(), 4, true ) )
-		) +
-		'<br>'
-	)
-	.append(
-		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ this.contribs.length - 1 ].revid ) + '">' +
-		this.i18nHtml( 'most recent edit' ) +
-		'</a>' +
-		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( this.localizer.formatDate( latestContribDate ) ) +
-		this.i18nHtml( 'word-separator' ) +
-		this.i18nHtml( 'parentheses',
-			util.escapeHtml( this.localizer.dateDiff( latestContribDate, new Date(), 5, true ) )
-		) +
-		'<br>'
-	)
-	.append( this.i18nHtml( 'live edits', this.contribs.length.toLocaleString() ) + '<br>' );
-
-	if ( this.userInfo.editcount !== undefined ) {
-		this.$general.append(
-			this.i18nHtml( 'deleted edits', ( this.userInfo.editcount - this.contribs.length ).toLocaleString() ),
-			'<br>',
-			'<b>' + this.i18nHtml( 'total edits', this.userInfo.editcount.toLocaleString() ) + '</b>',
-			'<br>'
-		);
-	}
-
-	this.$general
-	.append(
-		'<a href="' + util.escapeHtml( this.wikipath + 'Special:Log/upload?user=' + encodeURIComponent( this.user ) ) + '">' +
-		this.i18nHtml( 'uploads link' ) +
-		'</a>' +
-		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( this.uploads.length.toLocaleString() ) + '<br>'
-	);
-
-	ls = longestStreak( this.contribs );
-
-	if ( ls.length === 2 ) {
-		this.$general.append(
-			this.i18nHtml( 'longest streak' ) + this.i18nHtml( 'colon-separator' ) +
-			util.escapeHtml( ls.map( this.localizer.formatDate.bind( this.localizer ) ).join( ' - ' ) ) +
-			this.i18nHtml( 'word-separator' ) +
-			this.i18nHtml( 'parentheses',
-				this.i18nHtml( 'days',
-					( new Date( ls[ 1 ] ).getTime() - new Date( ls[ 0 ] ).getTime() ) / 86400000 + 1
-				)
-			) +
-			'<br>'
-		);
-	}
-
-	this.$general
-	.append(
-		this.i18nHtml( 'executed in',
-			this.i18nHtml( 'duration-seconds',
-				Math.floor( ( Date.now() - this.startDate.getTime() ) / 10 ) / 100
-			)
-		)
-	);
+	group( 'group account', [
+		[
+			link( 'Special:Log/newusers?user=' + encodeURIComponent( this.user ), 'registration date' ),
+			info.registration ? when( info.registration, 4 ) : undefined
+		]
+	] );
+	group( 'group contributions', [
+		[ this.i18nHtml( 'live edits' ), count( this.contribs.length ) ],
+		[
+			this.i18nHtml( 'deleted edits' ),
+			info.editcount === undefined ?
+				undefined :
+				count( info.editcount - this.contribs.length )
+		],
+		[
+			this.i18nHtml( 'total edits' ),
+			info.editcount === undefined ? undefined : '<strong>' + count( info.editcount ) + '</strong>'
+		],
+		[
+			link( 'Special:Log/upload?user=' + encodeURIComponent( this.user ), 'uploads link' ),
+			count( this.uploads.length )
+		]
+	] );
+	group( 'group activity', [
+		[ link( '?diff=' + parseInt( first.revid ), 'first edit' ), when( first.timestamp, 4 ) ],
+		[ link( '?diff=' + parseInt( last.revid ), 'most recent edit' ), when( last.timestamp, 5 ) ],
+		[
+			this.i18nHtml( 'longest streak' ),
+			streak.length === 2 ?
+				util.escapeHtml( streak.map( this.localizer.formatDate.bind( this.localizer ) ).join( ' - ' ) ) +
+					this.i18nHtml( 'word-separator' ) +
+					this.i18nHtml( 'parentheses', this.i18nHtml( 'days', ( streak[ 1 ] - streak[ 0 ] ) / 86400000 + 1 ) ) :
+				undefined
+		]
+	] );
+	this.$general.append( html );
 };
 
 /**
@@ -707,7 +705,6 @@ Inspector.prototype.showEditSummary = function () {
 Inspector.prototype.realStart = function () {
 	var self = this,
 		fail;
-	self.startDate = new Date();
 	/**
 	 * Tell the user the server is busy and when the request will be retried.
 	 *
