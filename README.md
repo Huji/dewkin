@@ -6,6 +6,6 @@ Advanced edit counter for Wikimedia projects, featuring visual data representati
 
 Ownership change
 ------
-DEWKIN was created by [Ricordisamoa](https://meta.wikimedia.org/wiki/User:Ricordisamoa). Its Toolforge ownership has since changed: Huji was added as a co-maintainer of the tool following an adoption request, [T446125](https://phabricator.wikimedia.org/T446125).
+DEWKIN was created by [Ricordisamoa](https://meta.wikimedia.org/wiki/User:Ricordisamoa) and is co-authored by [Huji](https://meta.wikimedia.org/wiki/User:Huji). Its Toolforge ownership has since changed: Huji was added as a co-maintainer of the tool following an adoption request, [T446125](https://phabricator.wikimedia.org/T446125).
 
 The tool is hosted at <https://dewkin.toolforge.org/>.
