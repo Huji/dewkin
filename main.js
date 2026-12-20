@@ -301,7 +301,9 @@ function longestStreak( array ) {
 function MediaWikiApi( url ) {
 	this.url = url;
 	this.defaults = {
-		format: 'json'
+		format: 'json',
+		// Anonymous CORS requests; replaces JSONP
+		origin: '*'
 	};
 }
 
@@ -313,7 +315,7 @@ function MediaWikiApi( url ) {
  */
 MediaWikiApi.prototype.get = function ( data ) {
 	return $.ajax( {
-		dataType: 'jsonp',
+		dataType: 'json',
 		type: 'GET',
 		url: this.url,
 		data: $.extend( {}, data, this.defaults )
