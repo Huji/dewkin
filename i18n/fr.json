@@ -32,10 +32,5 @@
 	"map": "Carte géographique",
 	"map desc": "La carte montre les emplacements associés aux pages dans les espaces de noms Principal et Fichier modifiés par l'utilisateur. La zone de chaque cercle est proportionnelle au nombre de modifications que l'utilisateur a apportées à la page correspondante.",
 	"bytes with nchanges": "$1 avec $2",
-	"no geodata": "Aucune donnée de géolocalisation sur les pages modifiées n'a été trouvée.",
-	"votes": "Votes",
-	"votes-error": "Une erreur s'est produite lors de la demande de données de vote.",
-	"voted for": "$1 - Voté pour $2 ($3)",
-	"diff on project": "diff $1 sur $2",
-	"did not vote": "N'a pas voté."
+	"no geodata": "Aucune donnée de géolocalisation sur les pages modifiées n'a été trouvée."
 }
