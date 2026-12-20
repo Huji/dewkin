@@ -254,7 +254,7 @@ Inspector.prototype.namespaceName = function ( number ) {
  */
 Inspector.prototype.generateNamespacesChart = function () {
 	var inspector, contribsByNamespace, nsIdsSortedByNumberOfEdits,
-		nsChartData, nsChart;
+		nsChartData, nsChart, width;
 
 	inspector = this;
 	contribsByNamespace = groupByNamespace( inspector.contribs, inspector.nsNumbers, true );
@@ -279,7 +279,12 @@ Inspector.prototype.generateNamespacesChart = function () {
 			color: util.colorFromNamespace( ns )
 		};
 	} );
-	nsChart = window.charts.pie( '#ns-chart', 20, 20, 600, 400, 150, nsChartData );
+	// The legend needs a row per namespace; the box below the chart has the width of the chart
+	width = 480;
+	$( '#ns-box' ).css( 'width', width );
+	nsChart = window.charts.pie(
+		'#ns-chart', 12, 12, width, Math.max( 240, nsChartData.length * 20 + 20 ), 110, nsChartData
+	);
 	nsChart.paths
 	.on( 'click', function ( event, d ) {
 		var te,
