@@ -1178,6 +1178,45 @@ Localizer.prototype.groupColor = function ( group ) {
 };
 
 /**
+ * Get a localized message for use in HTML.
+ *
+ * The message text is escaped, because messages can come from the inspected wiki.
+ * Parameters are inserted as they are: callers must pass HTML-safe values
+ * (numbers, escaped text, or HTML they built themselves).
+ *
+ * @param {string} msg The message key
+ * @param {...Mixed} arguments The parameters
+ * @return {string} HTML
+ */
+Localizer.prototype.i18nHtml = function ( msg ) {
+	var params = Array.prototype.slice.call( arguments );
+	if ( this.messages[ msg ] === undefined ) {
+		return util.escapeHtml( '\u29FC' + msg + '\u29FD' );
+	}
+	params[ 0 ] = util.escapeHtml( this.messages[ msg ] );
+	return this.parseMsg.apply( this, params );
+};
+
+/**
+ * Get an array of HTML items joined with natural, escaped separators.
+ *
+ * @param {string[]} array HTML items
+ * @return {string} HTML
+ */
+Localizer.prototype.listToHtml = function ( array ) {
+	var comma = this.i18nHtml( 'comma-separator' ),
+		sep = this.i18nHtml( 'word-separator' ),
+		and = this.i18nHtml( 'and' );
+	switch ( array.length ) {
+		case 0: return '';
+		case 1: return array[ 0 ];
+		case 2: return array.join( sep + and + sep );
+		default: return array.slice( 0, -1 ).join( comma ) + comma +
+			and + sep + array[ array.length - 1 ];
+	}
+};
+
+/**
  * Get a human-readable difference between two dates.
  *
  * @param {Date} olddate
@@ -1338,6 +1377,16 @@ Inspector.prototype.i18n = function () {
 };
 
 /**
+ * Shortcut to get a localized message for use in HTML.
+ *
+ * @see Localizer#i18nHtml
+ * @return {string} HTML
+ */
+Inspector.prototype.i18nHtml = function () {
+	return this.localizer.i18nHtml.apply( this.localizer, arguments );
+};
+
+/**
  * Get a 'span' or 'strong' HTML element for a given sizediff.
  *
  * @param {number} sizediff
@@ -1354,7 +1403,7 @@ Inspector.prototype.sizediffIndicator = function ( sizediff ) {
 		className = 'mw-plusminus-neg';
 	}
 	return '<' + sizedifftag + ' class="' + className + '">' +
-		( sizediff > 0 ? '+' : '' ) + this.i18n( 'size-bytes', sizediff ) +
+		( sizediff > 0 ? '+' : '' ) + this.i18nHtml( 'size-bytes', sizediff ) +
 		'</' + sizedifftag + '>';
 };
 
@@ -1628,10 +1677,10 @@ Inspector.prototype.registerMapTab = function () {
 						markerRadius = scale( marker.numedits );
 					if ( marker.revid ) {
 						edits = '<a href="' + util.escapeHtml( self.wikipath ) + '?diff=' + parseInt( marker.revid ) + '">' +
-							self.i18n( 'nchanges', '1' ) +
+							self.i18nHtml( 'nchanges', '1' ) +
 							'</a>';
 					} else {
-						edits = self.i18n( 'nchanges', marker.numedits );
+						edits = self.i18nHtml( 'nchanges', marker.numedits );
 					}
 					L.marker( marker.coords, {
 						icon: L.icon( {
@@ -1648,11 +1697,11 @@ Inspector.prototype.registerMapTab = function () {
 						'<strong><a href="' + util.escapeHtml( self.wikipath + encodeURIComponent( marker.title ) ) + '">' +
 						util.escapeHtml( marker.title ) +
 						'</a></strong><br>' +
-						self.i18n( 'bytes with nchanges', sizediff, edits )
+						self.i18nHtml( 'bytes with nchanges', sizediff, edits )
 					);
 				} );
 			} else {
-				$( '#map' ).empty().append( self.i18n( 'no geodata' ) );
+				$( '#map' ).empty().text( self.i18n( 'no geodata' ) );
 			}
 		} );
 	} );
@@ -1725,18 +1774,24 @@ Inspector.prototype.showGeneral = function () {
 	this.$general
 	.append(
 		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ 0 ].revid ) + '">' +
-		this.i18n( 'first edit' ) +
+		this.i18nHtml( 'first edit' ) +
 		'</a>' +
-		this.i18n( 'colon-separator' ) + firstContribDate.toUTCString() + this.i18n( 'word-separator' ) +
-		this.i18n( 'parentheses', this.localizer.dateDiff( firstContribDate, new Date(), 4, true ) ) +
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( firstContribDate.toUTCString() ) +
+		this.i18nHtml( 'word-separator' ) +
+		this.i18nHtml( 'parentheses',
+			util.escapeHtml( this.localizer.dateDiff( firstContribDate, new Date(), 4, true ) )
+		) +
 		'<br>'
 	)
 	.append(
 		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ this.contribs.length - 1 ].revid ) + '">' +
-		this.i18n( 'most recent edit' ) +
+		this.i18nHtml( 'most recent edit' ) +
 		'</a>' +
-		this.i18n( 'colon-separator' ) + latestContribDate.toUTCString() + this.i18n( 'word-separator' ) +
-		this.i18n( 'parentheses', this.localizer.dateDiff( latestContribDate, new Date(), 5, true ) ) +
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( latestContribDate.toUTCString() ) +
+		this.i18nHtml( 'word-separator' ) +
+		this.i18nHtml( 'parentheses',
+			util.escapeHtml( this.localizer.dateDiff( latestContribDate, new Date(), 5, true ) )
+		) +
 		'<br>'
 	)
 	.append( 'Live edits: ' + this.contribs.length.toLocaleString() + '<br>' );
@@ -1753,21 +1808,22 @@ Inspector.prototype.showGeneral = function () {
 	this.$general
 	.append(
 		'<a href="' + util.escapeHtml( this.wikipath + 'Special:Log/upload?user=' + encodeURIComponent( this.user ) ) + '">' +
-		this.i18n( 'uploads link' ) +
+		this.i18nHtml( 'uploads link' ) +
 		'</a>' +
-		this.i18n( 'colon-separator' ) + this.uploads.length.toLocaleString() + '<br>'
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( this.uploads.length.toLocaleString() ) + '<br>'
 	);
 
 	ls = longestStreak( this.contribs );
 
 	if ( ls.length === 2 ) {
 		this.$general.append(
-			this.i18n( 'longest streak' ) + this.i18n( 'colon-separator' ) + ls.map( function ( d ) {
+			this.i18nHtml( 'longest streak' ) + this.i18nHtml( 'colon-separator' ) +
+			util.escapeHtml( ls.map( function ( d ) {
 				return new Date( d ).toUTCString();
-			} ).join( ' - ' ) +
-			this.i18n( 'word-separator' ) +
-			this.i18n( 'parentheses',
-				this.i18n( 'days',
+			} ).join( ' - ' ) ) +
+			this.i18nHtml( 'word-separator' ) +
+			this.i18nHtml( 'parentheses',
+				this.i18nHtml( 'days',
 					( new Date( ls[ 1 ] ).getTime() - new Date( ls[ 0 ] ).getTime() ) / 86400000 + 1
 				)
 			) +
@@ -1777,8 +1833,8 @@ Inspector.prototype.showGeneral = function () {
 
 	this.$general
 	.append(
-		this.i18n( 'executed in',
-			this.i18n( 'duration-seconds',
+		this.i18nHtml( 'executed in',
+			this.i18nHtml( 'duration-seconds',
 				Math.floor( ( Date.now() - this.startDate.getTime() ) / 10 ) / 100
 			)
 		)
@@ -1810,20 +1866,20 @@ Inspector.prototype.mapRights = function ( logevt ) {
 		} ),
 		msg = [];
 	if ( addedGroups.length > 0 ) {
-		msg.push( 'became ' + this.localizer.listToText( addedGroups.map(
+		msg.push( 'became ' + this.localizer.listToHtml( addedGroups.map(
 			this.localizer.groupColor.bind( this.localizer )
 		) ) );
 	}
 	if ( removedGroups.length > 0 ) {
-		msg.push( 'removed ' + this.localizer.listToText( removedGroups.map(
+		msg.push( 'removed ' + this.localizer.listToHtml( removedGroups.map(
 			this.localizer.groupColor.bind( this.localizer )
 		) ) );
 	}
 	return $( '<li>' ).html(
 		// Permalink requires commit 1b294bd3c538c874156d9f924200cbf659789dfb in MediaWiki core
 		'<a href="' + util.escapeHtml( this.wikipath ) + 'Special:Redirect/logid/' + parseInt( logevt.logid ) + '">' +
-		new Date( logevt.timestamp ).toLocaleString() +
-		'</a>' + this.i18n( 'colon-separator' ) + this.localizer.listToText( msg )
+		util.escapeHtml( new Date( logevt.timestamp ).toLocaleString() ) +
+		'</a>' + this.i18nHtml( 'colon-separator' ) + this.localizer.listToHtml( msg )
 	);
 };
 

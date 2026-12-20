@@ -124,3 +124,20 @@ test( 'wiki messages take precedence over the shipped ones', async function () {
 	assert.equal( l.messages.a, 'from wiki' );
 	assert.equal( l.messages.b, 'shipped b' );
 } );
+
+test( 'i18nHtml escapes the message but not its parameters', function () {
+	var l = make( { wrap: '<b>$1</b> & "$2"' } );
+	assert.equal( l.i18nHtml( 'wrap', '<i>x</i>', 3 ), '&lt;b&gt;<i>x</i>&lt;/b&gt; &amp; &quot;3&quot;' );
+	assert.equal( l.i18nHtml( 'nope' ), '\u29FCnope\u29FD' );
+} );
+
+test( 'i18nHtml still resolves PLURAL', function () {
+	var l = make( { days: '$1 {{PLURAL:$1|day|days}}' } );
+	assert.equal( l.i18nHtml( 'days', 2 ), '2 days' );
+} );
+
+test( 'listToHtml escapes the separators but not the items', function () {
+	var l = make( { 'comma-separator': '<,> ', 'word-separator': ' ', and: '&' } );
+	assert.equal( l.listToHtml( [ '<b>a</b>', 'b', 'c' ] ), '<b>a</b>&lt;,&gt; b&lt;,&gt; &amp; c' );
+	assert.equal( l.listToHtml( [ '<b>a</b>', 'b' ] ), '<b>a</b> &amp; b' );
+} );
