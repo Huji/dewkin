@@ -30,7 +30,7 @@
 window.charts.punchcard = function ( data, weekdays, nedits ) {
 	'use strict';
 
-	var container, style, w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, maxR, r;
+	var container, style, w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, maxR, r, hour;
 
 	// Fit the width of the (visible) tab container; its panes may still be hidden
 	container = document.getElementById( 'punchcard-chart' ).closest( '.tab-content' );
@@ -51,12 +51,19 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 	x = d3.scale.linear().domain( [ 0, 23 ] ).range( [ leftPad, w - pad ] );
 	y = d3.scale.linear().domain( [ 0, 6 ] ).range( [ pad, h - pad * 2 ] );
 
+	/**
+	 * Format an hour of the day, e.g. 12a or 3p.
+	 *
+	 * @param {number} d Hour 0-23
+	 * @return {string}
+	 */
+	hour = function ( d ) {
+		return ( d % 12 === 0 ? 12 : d % 12 ) + ( d > 11 ? 'p' : 'a' );
+	};
+
 	xAxis = d3.svg.axis().scale( x ).orient( 'bottom' )
 		.ticks( 24 )
-		.tickFormat( function ( d ) {
-			var m = ( d > 11 ) ? 'p' : 'a';
-			return ( d % 12 === 0 ? 12 : d % 12 ) + m;
-		} );
+		.tickFormat( hour );
 
 	yAxis = d3.svg.axis().scale( y ).orient( 'left' )
 		.ticks( 7 )
@@ -110,5 +117,9 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 			.attr( 'r', function ( d ) {
 				return r( d[ 2 ] );
 			} );
+		window.charts.a11y( svg, 'circle', function ( d ) {
+			return weekdays[ d[ 0 ] ] + ' ' + hour( d[ 1 ] ) + ': ' +
+				d3.select( document.createElement( 'div' ) ).html( nedits( d[ 2 ] ) ).text();
+		}, tip.show, tip.hide );
 	} );
 };

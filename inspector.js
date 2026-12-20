@@ -37,8 +37,6 @@ var dk = window.dewkin,
 	toPunchcard = dk.toPunchcard,
 	longestStreak = dk.longestStreak;
 
-window.charts = {};
-
 /**
  * Main class for the inspector.
  *

@@ -205,6 +205,10 @@ svg .arc path {
 	stroke: #fff;
 	stroke-width: 1px;
 }
+svg [tabindex]:focus-visible {
+	outline: 2px solid #4183C4;
+	outline-offset: 2px;
+}
 svg .arc path.selected {
 	stroke-width: 3px;
 }
@@ -239,7 +243,8 @@ svg .bar {
 #punchcard-chart circle {
 	fill: #444;
 }
-#punchcard-chart circle:hover {
+#punchcard-chart circle:hover,
+#punchcard-chart circle:focus {
 	fill: #4183C4;
 }
 
