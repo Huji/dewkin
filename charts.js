@@ -43,6 +43,66 @@ window.charts = {
 	},
 
 	/**
+	 * Stack the values of a stacked bar chart.
+	 *
+	 * @param {number[][]} rows One array of values per bar (e.g. edits per namespace of a month)
+	 * @return {{x: number, y: number, y0: number}[][]} One array per series (namespace), with
+	 *  the bar index, the value and the offset of the segment from the start of the bar
+	 */
+	stack: function ( rows ) {
+		var offsets = rows.map( function () {
+			return 0;
+		} );
+		return d3.range( rows.length ? rows[ 0 ].length : 0 ).map( function ( s ) {
+			return rows.map( function ( row, x ) {
+				var segment = { x: x, y: row[ s ], y0: offsets[ x ] };
+				offsets[ x ] += row[ s ];
+				return segment;
+			} );
+		} );
+	},
+
+	/**
+	 * Create a tooltip that is shown next to the element it is called on.
+	 *
+	 * @param {Function} html Called with the datum, returns the HTML of the tooltip
+	 * @param {boolean} [east] Show it to the right of the element, in a smaller size,
+	 *  instead of above it
+	 * @return {{show: Function, hide: Function}} Use as the mouseover/focus and
+	 *  mouseout/blur handlers
+	 */
+	tip: function ( html, east ) {
+		var el = d3.select( document.body ).append( 'div' )
+			.attr( 'class', 'svg-tip' + ( east ? ' svg-tip-small e' : '' ) )
+			.style( 'display', 'none' );
+		return {
+			/**
+			 * Show the tooltip for the element this is called on.
+			 *
+			 * @param {Event} event
+			 * @param {*} d Datum of the element
+			 */
+			show: function ( event, d ) {
+				var box = this.getBoundingClientRect(),
+					tipBox = el.html( html( d ) ).style( 'display', 'block' )
+						.node().getBoundingClientRect(),
+					left = east ? box.right + 6 : box.left + ( box.width - tipBox.width ) / 2,
+					top = east ?
+						box.top + ( box.height - tipBox.height ) / 2 :
+						box.top - tipBox.height - 10;
+				el.style( 'left', ( left + window.pageXOffset ) + 'px' )
+					.style( 'top', ( top + window.pageYOffset ) + 'px' );
+			},
+			/**
+			 * Hide the tooltip.
+			 */
+			hide: function () {
+				el.style( 'display', 'none' );
+			}
+		};
+	},
+
+	/**
 	 * Make a chart accessible: name it after its tab, give each mark a text alternative and
 	 * let keyboard users move between marks with the arrow keys, Home and End (a single tab
 	 * stop), showing the same tooltip as hovering.
@@ -58,7 +118,7 @@ window.charts = {
 			pane = node.closest( '.tab-pane' ),
 			link = pane && document.querySelector( 'a[href="#' + pane.id + '"]' ),
 			marks = d3.selectAll( node.querySelectorAll( selector ) ),
-			nodes = marks[ 0 ];
+			nodes = marks.nodes();
 		svg.attr( 'role', 'group' ).attr( 'aria-label', link && link.textContent );
 		marks
 			.attr( 'role', 'img' )
@@ -66,17 +126,19 @@ window.charts = {
 			.attr( 'tabindex', function ( d, i ) {
 				return i === 0 ? 0 : -1;
 			} )
-			.on( 'focus', function ( d, i ) {
-				marks.attr( 'tabindex', function ( dd, j ) {
-					return i === j ? 0 : -1;
+			.on( 'focus', function ( event, d ) {
+				marks.attr( 'tabindex', function () {
+					return this === event.target ? 0 : -1;
 				} );
-				show.call( this, d, i );
+				show.call( this, event, d );
 			} )
 			.on( 'blur', hide )
-			.on( 'keydown', function ( d, i ) {
-				var next = window.charts.nextIndex( d3.event.key, i, nodes.length );
+			.on( 'keydown', function ( event ) {
+				var next = window.charts.nextIndex(
+					event.key, nodes.indexOf( this ), nodes.length
+				);
 				if ( next !== -1 ) {
-					d3.event.preventDefault();
+					event.preventDefault();
 					nodes[ next ].focus();
 				}
 			} );

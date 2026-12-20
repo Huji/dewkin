@@ -31,11 +31,10 @@
 window.charts.months = function ( data, namespaces, colors ) {
 	'use strict';
 
-	var container, style, n, m, margin, width, step, paddingInner, paddingOuter, height,
-		stack, layers, yStackMax, x, y, xAxis, yAxis, yAxis2,
+	var container, style, m, margin, width, step, paddingInner, paddingOuter, height,
+		layers, yStackMax, x, y, xAxis, yAxis, yAxis2,
 		tip, svg, layer;
 
-	n = namespaces.length;
 	m = data.length;
 
 	margin = {
@@ -56,19 +55,14 @@ window.charts.months = function ( data, namespaces, colors ) {
 	paddingOuter = 12;
 	height = step * m - paddingInner + paddingOuter * 2;
 
-	stack = d3.layout.stack();
-	layers = stack( d3.range( n ).map( function ( d ) {
-		var i,
-			a = [];
-		for ( i = 0; i < m; ++i ) {
-			a[ i ] = {
-				ns: namespaces[ d ],
-				x: i,
-				y: data[ i ][ 1 ][ d ]
-			};
-		}
-		return a;
-	} ) );
+	layers = window.charts.stack( data.map( function ( row ) {
+		return row[ 1 ];
+	} ) ).map( function ( series, d ) {
+		return series.map( function ( point ) {
+			point.ns = namespaces[ d ];
+			return point;
+		} );
+	} );
 
 	yStackMax = d3.max( layers, function ( l ) {
 			return d3.max( l, function ( d ) {
@@ -76,41 +70,34 @@ window.charts.months = function ( data, namespaces, colors ) {
 			} );
 		} );
 
-	x = d3.scale.linear()
+	x = d3.scaleLinear()
 		.domain( [ 0, yStackMax ] )
 		.range( [ 0, width ] );
 
-	y = d3.scale.ordinal()
+	y = d3.scaleBand()
 		.domain( d3.range( m ) )
-		.rangeRoundBands( [ 0, height ], paddingInner / step, paddingOuter / step );
+		.range( [ 0, height ] )
+		.round( true )
+		.paddingInner( paddingInner / step )
+		.paddingOuter( paddingOuter / step );
 
-	xAxis = d3.svg.axis()
-		.scale( x )
-		.orient( 'bottom' );
+	xAxis = d3.axisBottom( x );
 
 	// year and month number
-	yAxis = d3.svg.axis()
-		.scale( y )
-		.orient( 'left' )
-		.tickFormat( function ( d, i ) {
-			return data[ i ][ 0 ];
+	yAxis = d3.axisLeft( y )
+		.tickFormat( function ( d ) {
+			return data[ d ][ 0 ];
 		} );
 
 	// total month count
-	yAxis2 = d3.svg.axis()
-		.scale( y )
-		.orient( 'left' )
-		.tickFormat( function ( d, i ) {
-			return d3.sum( data[ i ][ 1 ] );
+	yAxis2 = d3.axisLeft( y )
+		.tickFormat( function ( d ) {
+			return d3.sum( data[ d ][ 1 ] );
 		} );
 
-	tip = d3.tip()
-		.attr( 'class', 'svg-tip svg-tip-small' )
-		.direction( 'e' )
-		.offset( [ 0, 6 ] )
-		.html( function ( d ) {
-			return d3.select( document.createElement( 'div' ) ).text( d.ns ).html() + ': ' + d.y;
-		} );
+	tip = window.charts.tip( function ( d ) {
+		return d3.select( document.createElement( 'div' ) ).text( d.ns ).html() + ': ' + d.y;
+	}, true );
 
 	svg = d3.select( '#month-chart' )
 			.append( 'svg' )
@@ -118,8 +105,6 @@ window.charts.months = function ( data, namespaces, colors ) {
 			.attr( 'height', height + margin.top + margin.bottom )
 		.append( 'g' )
 			.attr( 'transform', 'translate(' + margin.left + ',' + margin.top + ')' );
-
-	svg.call( tip );
 
 	svg.append( 'g' )
 			.attr( 'class', 'x axis' )
@@ -156,7 +141,7 @@ window.charts.months = function ( data, namespaces, colors ) {
 			.attr( 'x', function ( d ) {
 				return x( d.y0 );
 			} )
-			.attr( 'height', y.rangeBand() )
+			.attr( 'height', y.bandwidth() )
 			.attr( 'width', function ( d ) {
 				return x( d.y );
 			} )
