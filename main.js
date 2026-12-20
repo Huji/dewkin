@@ -1815,6 +1815,7 @@ Inspector.prototype.realStart = function () {
 	var self = this;
 	self.startDate = new Date();
 	MediaWikiApi.onRetry = function ( seconds ) {
+		self.lastPercent = undefined;
 		self.setStatus( self.i18n( 'rate limited', seconds ), true );
 	};
 	self.dataGetter.namespaces().done( function ( namespaces ) {
@@ -1913,14 +1914,15 @@ Inspector.prototype.setStatus = function ( text, cancellable ) {
  * @param {number|undefined} total Total edit count of the user
  */
 Inspector.prototype.onContribsProgress = function ( loaded, total ) {
-	var percent;
-	if ( !total ) {
-		return;
-	}
-	percent = Math.min( 95, Math.floor( loaded * 100 / total / 5 ) * 5 );
+	var percent = total ? Math.min( 95, Math.floor( loaded * 100 / total / 5 ) * 5 ) : null;
+	// Only update the status when it would change; onRetry resets lastPercent so that the
+	// progress message replaces a "server is busy" message once requests succeed again
 	if ( percent !== this.lastPercent ) {
 		this.lastPercent = percent;
-		this.setStatus( this.i18n( 'loading contribs', percent ), true );
+		this.setStatus(
+			percent === null ? this.i18n( 'loading' ) : this.i18n( 'loading contribs', percent ),
+			true
+		);
 	}
 };
 
