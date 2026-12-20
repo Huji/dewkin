@@ -15,8 +15,9 @@ DEWKIN is a static page: there is no build step.
   ESLint (`npm run lint`), the i18n message check (`npm run banana`) and the
   unit tests (`npm run unit`, using Node's built-in test runner). Continuous
   integration runs the same command.
-* Unit tests live in `test/`. `main.js` exposes its internals to them only when
-  loaded by Node (see the end of the file); add tests for new pure logic.
+* Unit tests live in `test/`. The app is split into
+  scripts (`util.js`, `stats.js`, `api.js`, `localizer.js`, `inspector.js`) sharing the
+  `window.dewkin` namespace; `test/helpers.js` loads them in Node. Add tests for new pure logic.
 * To try the app, serve the folder over HTTP. Opening `index.html` directly
   (`file://`) does not work, because the translation files cannot be loaded.
   Permalinks are path-based (`/User_name@enwiki`), so the server must fall back
