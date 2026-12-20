@@ -281,7 +281,7 @@ Inspector.prototype.generateNamespacesChart = function () {
 	} );
 	nsChart = window.charts.pie( '#ns-chart', 20, 20, 600, 400, 150, nsChartData );
 	nsChart.paths
-	.on( 'click', function ( d ) {
+	.on( 'click', function ( event, d ) {
 		var te,
 			self = d3.select( this );
 		if ( self.classed( 'selected' ) ) {
