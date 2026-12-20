@@ -107,6 +107,38 @@ Localizer.prototype.loadCustomMessages = function ( lang ) {
 };
 
 /**
+ * Format a date as UTC, in the language of the interface.
+ *
+ * This helper exists because the footer promises that "All dates are UTC", while the
+ * built-in alternatives broke that promise in different ways: Date#toUTCString() always ends in
+ * "GMT" (a different time scale than UTC, even if the difference is below a second) and uses
+ * English day and month names, and Date#toLocaleString() shows the viewer's own time zone.
+ * Formatting every date here keeps the label, the time zone and the language consistent.
+ *
+ * @param {Date|number|string} date Anything the Date constructor accepts
+ * @return {string} Plain text, e.g. "Dec 3, 2024, 23:30:00 UTC" in English
+ */
+Localizer.prototype.formatDate = function ( date ) {
+	var options = {
+		timeZone: 'UTC',
+		timeZoneName: 'short',
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit',
+		hourCycle: 'h23'
+	};
+	try {
+		return new Intl.DateTimeFormat( this.language, options ).format( new Date( date ) );
+	} catch ( e ) {
+		// A malformed language tag makes Intl throw; English is always available
+		return new Intl.DateTimeFormat( this.fallback, options ).format( new Date( date ) );
+	}
+};
+
+/**
  * Apply parameter substitution and evaluate PLURAL syntax within a message.
  *
  * @private

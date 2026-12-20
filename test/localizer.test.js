@@ -141,3 +141,20 @@ test( 'listToHtml escapes the separators but not the items', function () {
 	assert.equal( l.listToHtml( [ '<b>a</b>', 'b', 'c' ] ), '<b>a</b>&lt;,&gt; b&lt;,&gt; &amp; c' );
 	assert.equal( l.listToHtml( [ '<b>a</b>', 'b' ] ), '<b>a</b> &amp; b' );
 } );
+
+test( 'formatDate shows UTC, not GMT or the local time zone', function () {
+	var text = new Localizer( 'en-US', null ).formatDate( '2024-12-03T23:30:00Z' );
+	assert.match( text, /^Dec 3, 2024,? 23:30:00 UTC$/ );
+} );
+
+test( 'formatDate follows the language and survives a malformed language tag', function () {
+	var timestamp = 1733268600000;
+	assert.notEqual(
+		new Localizer( 'de', null ).formatDate( timestamp ),
+		new Localizer( 'en', null ).formatDate( timestamp )
+	);
+	assert.equal(
+		new Localizer( 'en_US', null ).formatDate( timestamp ),
+		new Localizer( 'en', null ).formatDate( timestamp )
+	);
+} );
