@@ -19,6 +19,6 @@
  */
 
 #form,
-.jumbotron + * {
-	display: none;
+#results {
+	display: none !important;
 }

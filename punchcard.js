@@ -29,12 +29,18 @@
 window.charts.punchcard = function ( data, weekdays, nedits ) {
 	'use strict';
 
-	var w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, maxR, r;
+	var container, style, w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, maxR, r;
 
-	w = document.body.clientWidth - 60;
-	h = document.body.clientHeight - 200;
+	// Fit the width of the (visible) tab container; its panes may still be hidden
+	container = document.getElementById( 'punchcard-chart' ).closest( '.tab-content' );
+	style = window.getComputedStyle( container );
+	w = Math.max(
+		600,
+		container.clientWidth - parseFloat( style.paddingLeft ) - parseFloat( style.paddingRight )
+	);
+	h = 450;
 	pad = 30;
-	leftPad = 100;
+	leftPad = 110;
 
 	svg = d3.select( '#punchcard-chart' )
 		.append( 'svg' )

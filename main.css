@@ -19,40 +19,135 @@
  */
 
 body {
-	padding: 1em;
+	background: #f4f6f9;
+	/* leave room for the fixed footer */
+	padding-bottom: 4rem;
 }
 
-/* Acronym */
-h1 {
-	font-weight: bold;
-	transition: all .5s;
+/* Header and acronym */
+#app-header {
+	background: #fff;
+	border-bottom: 1px solid var( --bs-border-color );
+	padding: .75rem 0;
+	margin-bottom: 1.5rem;
 }
-.jumbotron h1 span {
+#app-header .brand {
+	font-size: 1.5rem;
+	font-weight: 700;
+	letter-spacing: -.01em;
+	margin: 0;
+}
+#app-header .tagline {
 	display: none;
 }
-h1 span span {
-	color: gray;
+#subject {
+	font-size: 1.1rem;
+	font-weight: 600;
 }
-h1 abbr,
-.jumbotron h1:hover abbr {
-	display: none;
-}
-.jumbotron h1 abbr {
-	display: inline;
-	border-bottom: 4px dotted #777;
+#subject a {
 	text-decoration: none;
 }
-h1:hover span {
-	display: inline;
+h1 span span {
+	color: var( --bs-secondary-color );
+}
+h1 abbr {
+	display: none;
 }
 
-#form .form-control {
-	width: auto;
+/* Landing page: large centered title and form */
+#app-header.landing {
+	background: transparent;
+	border-bottom: 0;
+	padding: 4rem 0 1.5rem;
+	text-align: center;
+}
+#app-header.landing .container-xl {
+	flex-direction: column;
+	justify-content: center;
+	gap: .5rem !important;
+}
+#app-header.landing .brand {
+	font-size: 3.5rem;
+}
+#app-header.landing .tagline {
+	display: block;
+	color: var( --bs-secondary-color );
+	font-size: 1.15rem;
+	margin: 0;
+}
+.landing h1 span {
+	display: none;
+}
+.landing h1 abbr {
+	display: inline;
+	border-bottom: 4px dotted var( --bs-secondary-color );
+	text-decoration: none;
+	cursor: help;
+}
+.landing h1:hover abbr {
+	display: none;
+}
+.landing h1:hover span {
 	display: inline;
 }
-#form label {
-	font-weight: normal;
-	display: block;
+#landing {
+	max-width: 30rem;
+	margin: 0 auto;
+}
+#landing .card-body {
+	padding: 1.5rem;
+}
+
+/* Results */
+#results .card-header {
+	background: #fff;
+}
+/* On small screens, scroll the tabs sideways instead of wrapping them */
+@media ( max-width: 767.98px ) {
+	#results .nav-tabs {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+	#results .nav-link {
+		white-space: nowrap;
+	}
+	#results .tab-content {
+		padding: 1rem;
+	}
+}
+#results .tab-content {
+	padding: 1.5rem;
+	min-height: 20rem;
+}
+.chart {
+	overflow-x: auto;
+}
+#general {
+	line-height: 1.65;
+}
+#results a:not( .nav-link ):not( :hover ),
+#subject a:not( :hover ) {
+	text-decoration: none;
+}
+#top-edited h2 {
+	font-size: 1.1rem;
+	font-weight: 600;
+	margin-bottom: .75rem;
+}
+#top-edited ul {
+	columns: 2 20rem;
+	padding-left: 1.25rem;
+}
+#rights ul {
+	padding-left: 1.25rem;
+	line-height: 1.9;
+}
+#map-container {
+	border-radius: var( --bs-border-radius );
+}
+.leaflet-container a {
+	text-decoration: none;
 }
 
 /* Diff-links styles */
@@ -66,13 +161,6 @@ h1:hover span {
 	color: #aaa;
 }
 
-.container.before-tabs + .nav-tabs {
-	display: none;
-}
-body {
-	/* leave room for the fixed footer */
-	padding-bottom: 3.5em;
-}
 #site-footer {
 	position: fixed;
 	left: 0;
@@ -83,10 +171,11 @@ body {
 	justify-content: space-between;
 	align-items: center;
 	gap: 1em;
-	padding: .5em 1em;
-	background: #f5f5f5;
-	border-top: 1px solid #ddd;
-	font-size: 90%;
+	padding: .5rem 1rem;
+	background: #fff;
+	border-top: 1px solid var( --bs-border-color );
+	font-size: .875rem;
+	color: var( --bs-secondary-color );
 }
 #status {
 	flex: 1;
@@ -105,6 +194,9 @@ body {
 #footer-links a,
 #footer-links #credits {
 	margin-left: 1em;
+}
+#footer-links a {
+	text-decoration: none;
 }
 
 /* Generic chart styles */

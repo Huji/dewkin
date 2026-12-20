@@ -30,7 +30,7 @@
 window.charts.months = function ( data, namespaces, colors ) {
 	'use strict';
 
-	var n, m, margin, width, step, paddingInner, paddingOuter, height,
+	var container, style, n, m, margin, width, step, paddingInner, paddingOuter, height,
 		stack, layers, yStackMax, x, y, xAxis, yAxis, yAxis2,
 		tip, svg, layer;
 
@@ -43,7 +43,13 @@ window.charts.months = function ( data, namespaces, colors ) {
 		bottom: 30,
 		left: 90
 	};
-	width = document.body.clientWidth - 80 - margin.left - margin.right;
+	// Fit the width of the (visible) tab container; its panes may still be hidden
+	container = document.getElementById( 'month-chart' ).closest( '.tab-content' );
+	style = window.getComputedStyle( container );
+	width = Math.max(
+		300,
+		container.clientWidth - parseFloat( style.paddingLeft ) - parseFloat( style.paddingRight )
+	) - margin.left - margin.right;
 	step = 24;
 	paddingInner = 5;
 	paddingOuter = 12;

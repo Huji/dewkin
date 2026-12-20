@@ -1426,23 +1426,43 @@ Inspector.prototype.tryPermalink = function () {
 };
 
 /**
- * Enhance the user and project input fields with autocompletion.
+ * Suggest values for the user and project input fields, using their datalists.
+ *
+ * User names are looked up after a short pause in typing, and only from the second
+ * character on, to avoid sending an API request for every keystroke.
  *
  * @private
  */
-Inspector.prototype.registerTypeahead = function () {
-	var self = this;
-
-	// suggestions while typing "User name"
-	self.$user.typeahead( {
+Inspector.prototype.registerSuggestions = function () {
+	var timer,
+		self = this,
+		latest = 0,
+		$userList = $( '#' + self.$user.attr( 'list' ) ),
+		$projectList = $( '#' + self.$project.attr( 'list' ) ),
 		/**
-		 * Suggest user names matching the typed text.
+		 * Replace the options of a datalist.
 		 *
-		 * @param {string} query Text typed so far
-		 * @param {Function} process Callback receiving the suggestions
+		 * @param {JQuery} $list
+		 * @param {string[]} values
 		 */
-		source: function ( query, process ) {
+		fill = function ( $list, values ) {
+			$list.empty().append( values.map( function ( value ) {
+				return $( '<option>' ).val( value );
+			} ) );
+		};
+
+	fill( $projectList, Object.keys( self.sites ).sort() );
+
+	self.$user.on( 'input', function () {
+		var query = self.$user.val().trim();
+		clearTimeout( timer );
+		if ( query.length < 2 ) {
+			fill( $userList, [] );
+			return;
+		}
+		timer = setTimeout( function () {
 			var func,
+				request = ++latest,
 				dbName = self.$project.val().trim();
 			if ( dbName !== '' && self.sites[ dbName ] ) {
 				self.dataGetter.localApi = new MediaWikiApi( self.sites[ dbName ] + '/w/api.php' );
@@ -1451,24 +1471,14 @@ Inspector.prototype.registerTypeahead = function () {
 				func = 'globalAllUsers';
 			}
 			self.dataGetter[ func ]( query ).done( function ( users ) {
-				return process( users.map( function ( user ) {
-					return user.name;
-				} ) );
+				// Ignore responses that arrive after a newer request was sent
+				if ( request === latest ) {
+					fill( $userList, users.map( function ( user ) {
+						return user.name;
+					} ) );
+				}
 			} );
-		}
-	} );
-
-	// suggestions while typing "Project"
-	self.$project.typeahead( {
-		/**
-		 * Suggest project database names.
-		 *
-		 * @param {string} query Text typed so far
-		 * @param {Function} process Callback receiving the suggestions
-		 */
-		source: function ( query, process ) {
-			process( Object.keys( self.sites ) );
-		}
+		}, 300 );
 	} );
 };
 
@@ -1481,7 +1491,7 @@ Inspector.prototype.registerTypeahead = function () {
 Inspector.prototype.onSubmit = function ( event ) {
 	var project;
 	event.preventDefault();
-	project = this.$project.val();
+	this.project = project = this.$project.val();
 	this.wikipath = this.sites[ project ] + '/wiki/';
 	this.dataGetter.localApi = new MediaWikiApi( this.sites[ project ] + '/w/api.php' );
 	this.dataGetter.user = this.user = this.$user.val().replace( /_/g, ' ' );
@@ -1495,11 +1505,9 @@ Inspector.prototype.onSubmit = function ( event ) {
 		);
 	}
 
-	this.$init
-	.attr( 'data-loading-text', 'Loading...' )
-	.button( 'loading' )
-	.siblings()
-	.remove();
+	// The i18n messages are not loaded yet at this point
+	this.$form.find( 'input' ).prop( 'disabled', true );
+	this.$init.prop( 'disabled', true ).find( 'span' ).text( 'Loading...' );
 
 	this.realStart();
 };
@@ -1909,7 +1917,7 @@ Inspector.prototype.showRights = function ( rights ) {
 	$( '#rights' ).append( this.getRights( rights ) );
 
 	$( '<span>' )
-	.addClass( 'badge' )
+	.addClass( 'badge rounded-pill text-bg-secondary' )
 	.text( rights.length )
 	.appendTo( 'li>a[href="#rights"]' );
 };
@@ -2021,9 +2029,7 @@ Inspector.prototype.realStart = function () {
 					self.contribs.sort( compareByTimestamp );
 					self.userInfo = userData.info;
 
-					$( '.jumbotron' ).removeClass( 'jumbotron' );
-					$( '.container.before-tabs' ).removeClass( 'container' );
-					self.$form.remove();
+					self.showResults();
 					self.generateNamespacesChart();
 
 					/* Tags table */
@@ -2051,6 +2057,26 @@ Inspector.prototype.realStart = function () {
 			} );
 		} );
 	} );
+};
+
+/**
+ * Switch from the landing form to the results.
+ *
+ * @private
+ */
+Inspector.prototype.showResults = function () {
+	$( '#app-header' ).removeClass( 'landing' );
+	$( '#landing' ).remove();
+	$( '#subject' )
+		.empty()
+		.append(
+			$( '<a>' )
+				.attr( 'href', this.wikipath + 'User:' + encodeURIComponent( this.user ) )
+				.text( this.user ),
+			$( '<span>' ).addClass( 'text-body-secondary' ).text( ' @ ' + this.project )
+		)
+		.prop( 'hidden', false );
+	$( '#results' ).prop( 'hidden', false );
 };
 
 /**
@@ -2114,7 +2140,7 @@ Inspector.prototype.onContribsProgress = function ( loaded, total ) {
  */
 Inspector.prototype.onSiteMatrix = function ( sites ) {
 	this.sites = sites;
-	this.registerTypeahead();
+	this.registerSuggestions();
 	this.$form.on( 'submit', this.onSubmit.bind( this ) );
 	// Reloading the base page aborts all pending requests
 	$( '#cancel-load' ).on( 'click', function () {
