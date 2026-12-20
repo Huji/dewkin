@@ -95,6 +95,9 @@ body {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+#status [hidden] {
+	display: none;
+}
 #footer-links a,
 #footer-links #credits {
 	margin-left: 1em;

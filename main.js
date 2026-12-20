@@ -1122,6 +1122,10 @@ Localizer.prototype.getEssentialMessages = function () {
  */
 Localizer.prototype.i18n = function ( msg ) {
 	var params = Array.prototype.slice.call( arguments );
+	if ( this.messages[ msg ] === undefined ) {
+		// Never throw for a missing message; it would break the loading chain
+		return '\u29FC' + msg + '\u29FD';
+	}
 	params[ 0 ] = this.messages[ msg ];
 	return this.parseMsg.apply( this, params );
 };
