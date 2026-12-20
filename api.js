@@ -279,44 +279,45 @@ DataGetter.prototype = {
 	},
 
 	/**
+	 * Send a request to the inspected wiki and the ones continuing it, until none are left.
+	 *
+	 * @param {Object} params Parameters of the request
+	 * @param {Function} onBatch Called with the response of each request
+	 * @param {Object} [first] Additional parameters for the first request only
+	 * @return {JQuery.Promise<void>}
+	 */
+	fetchAll: function ( params, onBatch, first ) {
+		var api = this.localApi;
+		return ( function next( extra ) {
+			return api.get( $.extend( {}, params, extra ) ).then( function ( data ) {
+				onBatch( data );
+				return data.continue ? next( data.continue ) : undefined;
+			} );
+		}( first ) );
+	},
+
+	/**
 	 * Fetch the names of all files uploaded by the user.
 	 *
 	 * @return {JQuery.Promise<string[]>}
 	 */
 	uploads: function () {
-		var self = this,
-		uploads = [],
-		/**
-		 * Fetch one batch of uploads and the following ones until none are left.
-		 *
-		 * @param {Object} [continuation] Continuation parameters from the previous response
-		 * @return {JQuery.Promise<string[]>} All uploaded file names
-		 */
-		getUploadsRecursive = function ( continuation ) {
-			var params = {
-				action: 'query',
-				formatversion: '2',
-				list: 'allimages',
-				aiprop: '',
-				aisort: 'timestamp',
-				aiuser: self.user,
-				ailimit: 'max'
-			};
-			if ( continuation !== undefined ) {
-				$.extend( params, continuation );
-			}
-			return self.localApi.get( params ).then( function ( data ) {
-				uploads = uploads.concat( data.query.allimages.map( function ( e ) {
-					return e.name.replace( /_/g, ' ' );
-				} ) );
-				if ( data.continue ) {
-					return getUploadsRecursive( data.continue );
-				} else {
-					return uploads;
-				}
+		var uploads = [];
+		return this.fetchAll( {
+			action: 'query',
+			formatversion: '2',
+			list: 'allimages',
+			aiprop: '',
+			aisort: 'timestamp',
+			aiuser: this.user,
+			ailimit: 'max'
+		}, function ( data ) {
+			data.query.allimages.forEach( function ( e ) {
+				uploads.push( e.name.replace( /_/g, ' ' ) );
 			} );
-		};
-		return getUploadsRecursive();
+		} ).then( function () {
+			return uploads;
+		} );
 	},
 
 	/**
@@ -328,46 +329,28 @@ DataGetter.prototype = {
 	 */
 	contribs: function ( onProgress ) {
 		var info,
-		self = this,
-		contribs = [],
-		/**
-		 * Fetch one batch of contributions and the following ones until none are left.
-		 *
-		 * @param {Object} [continuation] Continuation parameters from the previous response
-		 * @return {JQuery.Promise<{contribs: Edit[], info: UserInfo}>}
-		 */
-		getContribsRecursive = function ( continuation ) {
-			var params = {
-				action: 'query',
-				formatversion: '2',
-				list: 'usercontribs',
-				ucuser: self.user,
-				ucprop: 'title|timestamp|comment|tags|ids|sizediff',
-				uclimit: 'max'
-			};
-			if ( continuation !== undefined ) {
-				$.extend( params, continuation );
-			} else {
-				params.list += '|users';
-				params.ususers = self.user;
-				params.usprop = 'registration|editcount|blockinfo';
+			contribs = [];
+		return this.fetchAll( {
+			action: 'query',
+			formatversion: '2',
+			list: 'usercontribs',
+			ucuser: this.user,
+			ucprop: 'title|timestamp|comment|tags|ids|sizediff',
+			uclimit: 'max'
+		}, function ( data ) {
+			contribs = contribs.concat( data.query.usercontribs );
+			info = data.query.users ? data.query.users[ 0 ] : info;
+			if ( onProgress ) {
+				onProgress( contribs.length, info && info.editcount );
 			}
-			return self.localApi.get( params ).then( function ( data ) {
-				contribs = contribs.concat( data.query.usercontribs );
-				if ( data.query.users ) {
-					info = data.query.users[ 0 ];
-				}
-				if ( onProgress ) {
-					onProgress( contribs.length, info && info.editcount );
-				}
-				if ( data.continue ) {
-					return getContribsRecursive( data.continue );
-				} else {
-					return { contribs: contribs, info: info };
-				}
-			} );
-		};
-		return getContribsRecursive();
+		}, {
+			// The user information only needs to be fetched once
+			list: 'usercontribs|users',
+			ususers: this.user,
+			usprop: 'registration|editcount|blockinfo'
+		} ).then( function () {
+			return { contribs: contribs, info: info };
+		} );
 	},
 
 	/**
@@ -447,37 +430,25 @@ DataGetter.prototype = {
 	 * @return {JQuery.Promise<RightsLogEvent[]>}
 	 */
 	rightsLog: function () {
-		var self = this,
-			events = [],
-			/**
-			 * Fetch one batch of log events and the following ones until none are left.
-			 *
-			 * @param {Object} [continuation] Continuation parameters from the previous response
-			 * @return {JQuery.Promise<RightsLogEvent[]>}
-			 */
-			getRightsRecursive = function ( continuation ) {
-				return self.localApi.get( $.extend( {
-					action: 'query',
-					formatversion: '2',
-					list: 'logevents',
-					letype: 'rights',
-					letitle: 'User:' + self.user,
-					ledir: 'newer',
-					lelimit: 'max'
-				}, continuation ) )
-				.then( function ( data ) {
-					events = events.concat( data.query.logevents.filter( function ( el ) {
-						// hack for old log entries
-						return (
-							el.params !== undefined &&
-							el.params.oldgroups !== undefined &&
-							el.params.newgroups !== undefined
-						);
-					} ) );
-					return data.continue ? getRightsRecursive( data.continue ) : events;
-				} );
-			};
-		return getRightsRecursive();
+		var events = [];
+		return this.fetchAll( {
+			action: 'query',
+			formatversion: '2',
+			list: 'logevents',
+			letype: 'rights',
+			letitle: 'User:' + this.user,
+			ledir: 'newer',
+			lelimit: 'max'
+		}, function ( data ) {
+			data.query.logevents.forEach( function ( el ) {
+				// hack for old log entries
+				if ( el.params && el.params.oldgroups && el.params.newgroups ) {
+					events.push( el );
+				}
+			} );
+		} ).then( function () {
+			return events;
+		} );
 	},
 
 	/**

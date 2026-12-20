@@ -130,14 +130,17 @@ test( 'get rejects a successful response that carries an API error', async funct
 	assert.equal( net.requests.length, 1 );
 } );
 
-test( 'rightsLog follows continuation and drops entries without group changes', async function () {
-	var calls = [],
-		pages = [
-			{ query: { logevents: [ { params: { oldgroups: [], newgroups: [ 'sysop' ] } }, { params: {} } ] },
-				continue: { lecontinue: 'x' } },
-			{ query: { logevents: [ { params: { oldgroups: [ 'sysop' ], newgroups: [] } } ] } }
-		],
-		getter = new DataGetter( {
+/**
+ * Build a DataGetter whose API answers with the given pages and records the requests.
+ *
+ * @param {Object[]} pages Responses, in order
+ * @return {{getter: Object, calls: Object[]}}
+ */
+function pagedGetter( pages ) {
+	var calls = [];
+	return {
+		calls: calls,
+		getter: new DataGetter( {
 			localApi: {
 				/**
 				 * @param params
@@ -147,9 +150,52 @@ test( 'rightsLog follows continuation and drops entries without group changes', 
 					return Promise.resolve( pages.shift() );
 				}
 			}
-		} ),
-		events = await getter.rightsLog();
+		} )
+	};
+}
+
+test( 'rightsLog follows continuation and drops entries without group changes', async function () {
+	var fake = pagedGetter( [
+		{ query: { logevents: [ { params: { oldgroups: [], newgroups: [ 'sysop' ] } }, { params: {} } ] },
+			continue: { lecontinue: 'x' } },
+		{ query: { logevents: [ { params: { oldgroups: [ 'sysop' ], newgroups: [] } } ] } }
+	] ),
+		events = await fake.getter.rightsLog();
 	assert.equal( events.length, 2 );
-	assert.equal( calls[ 1 ].lecontinue, 'x' );
-	assert.equal( calls[ 1 ].letype, 'rights' );
+	assert.equal( fake.calls[ 1 ].lecontinue, 'x' );
+	assert.equal( fake.calls[ 1 ].letype, 'rights' );
+} );
+
+test( 'contribs fetches the user information with the first request only', async function () {
+	var progress = [],
+		fake = pagedGetter( [
+			{ query: { usercontribs: [ { revid: 1 } ], users: [ { name: 'A', editcount: 5 } ] },
+				continue: { uccontinue: 'x' } },
+			{ query: { usercontribs: [ { revid: 2 }, { revid: 3 } ] } }
+		] ),
+		result;
+	fake.getter.user = 'A';
+	result = await fake.getter.contribs( function ( loaded, total ) {
+		progress.push( [ loaded, total ] );
+	} );
+	assert.equal( fake.calls[ 0 ].list, 'usercontribs|users' );
+	assert.equal( fake.calls[ 0 ].ususers, 'A' );
+	assert.equal( fake.calls[ 1 ].list, 'usercontribs' );
+	assert.equal( fake.calls[ 1 ].ususers, undefined );
+	assert.equal( fake.calls[ 1 ].uccontinue, 'x' );
+	assert.deepEqual( result.contribs.map( function ( c ) {
+		return c.revid;
+	} ), [ 1, 2, 3 ] );
+	assert.equal( result.info.editcount, 5 );
+	assert.deepEqual( progress, [ [ 1, 5 ], [ 3, 5 ] ] );
+} );
+
+test( 'uploads collects the file names of all batches', async function () {
+	var fake = pagedGetter( [
+		{ query: { allimages: [ { name: 'A_b.png' } ] }, continue: { aicontinue: 'x' } },
+		{ query: { allimages: [ { name: 'C.png' } ] } }
+	] );
+	assert.deepEqual( await fake.getter.uploads(), [ 'A b.png', 'C.png' ] );
+	assert.equal( fake.calls[ 1 ].aicontinue, 'x' );
+	assert.equal( fake.calls[ 1 ].aiprop, '' );
 } );
