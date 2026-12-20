@@ -95,6 +95,10 @@ body {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+/* Keep count badges (e.g. on the Rights tab) off the tab label */
+.nav-tabs .badge {
+	margin-inline-start: .4em;
+}
 #status [hidden] {
 	display: none;
 }
