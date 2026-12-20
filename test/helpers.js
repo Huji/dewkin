@@ -79,6 +79,7 @@ require( '../util.js' );
 require( '../stats.js' );
 require( '../api.js' );
 require( '../localizer.js' );
+require( '../charts.js' );
 require( '../inspector.js' );
 module.exports = window.dewkin;
 

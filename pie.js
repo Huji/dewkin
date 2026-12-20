@@ -34,7 +34,7 @@
 window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 	'use strict';
 
-	var arc, arcOver, pie, svg, chart, legend, u, g, paths;
+	var arc, arcOver, pie, svg, chart, legend, u, g, paths, over, out;
 
 	arc = d3.svg.arc()
 		.outerRadius( radius )
@@ -93,58 +93,68 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 		.enter().append( 'g' )
 			.attr( 'class', 'arc' );
 
+	/**
+	 * Highlight a slice and its legend entry.
+	 *
+	 * @param {Object} d Datum of the slice
+	 */
+	over = function ( d ) {
+		var leg = u.filter( function ( dd ) {
+			return dd.data.id === d.data.id;
+		} );
+
+		d3.select( this )
+			.interrupt()
+			.attr( 'd', arcOver );
+
+		leg.selectAll( 'text' )
+			.attr( 'font-weight', 'bold' );
+
+		leg.selectAll( 'circle' )
+			.interrupt()
+			.attr( 'r', 7.5 );
+	};
+
+	/**
+	 * Undo the highlighting of a slice and its legend entry.
+	 *
+	 * @param {Object} d Datum of the slice
+	 */
+	out = function ( d ) {
+		var self = d3.select( this ).interrupt(),
+			leg = u.filter( function ( dd ) {
+				return dd.data.id === d.data.id;
+			} );
+
+		if ( !self.classed( 'selected' ) ) {
+			self.transition()
+				.ease( 'bounce' )
+				.duration( 500 )
+				.attr( 'd', arc );
+		}
+
+		leg.selectAll( 'text' )
+			.attr( 'font-weight', null );
+
+		leg.selectAll( 'circle' )
+			.interrupt()
+		.transition()
+			.ease( 'bounce' )
+			.duration( 500 )
+			.attr( 'r', 5 );
+	};
+
 	paths = g.append( 'path' )
 		.attr( 'd', arc )
 		.attr( 'fill', function ( d ) {
 			return d.data.color;
 		} )
-		.on( 'mouseover', function ( d ) {
-			var leg;
+		.on( 'mouseover', over )
+		.on( 'mouseout', out );
 
-			d3.select( this )
-				.interrupt()
-				.attr( 'd', arcOver );
-
-			leg = u
-				.filter( function ( dd ) {
-					return dd.data.id === d.data.id;
-				} );
-
-			leg.selectAll( 'text' )
-				.attr( 'font-weight', 'bold' );
-
-			leg.selectAll( 'circle' )
-				.interrupt()
-				.attr( 'r', 7.5 );
-		} )
-		.on( 'mouseout', function ( d ) {
-			var self, leg;
-
-			self = d3.select( this )
-				.interrupt();
-
-			if ( !self.classed( 'selected' ) ) {
-				self.transition()
-					.ease( 'bounce' )
-					.duration( 500 )
-					.attr( 'd', arc );
-			}
-
-			leg = u
-				.filter( function ( dd ) {
-					return dd.data.id === d.data.id;
-				} );
-
-			leg.selectAll( 'text' )
-				.attr( 'font-weight', null );
-
-			leg.selectAll( 'circle' )
-				.interrupt()
-			.transition()
-				.ease( 'bounce' )
-				.duration( 500 )
-				.attr( 'r', 5 );
-		} );
+	window.charts.a11y( svg, '.arc path', function ( d ) {
+		return d.data.label;
+	}, over, out );
 
 	return {
 		arc: arc,

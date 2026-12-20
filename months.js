@@ -163,4 +163,8 @@ window.charts.months = function ( data, namespaces, colors ) {
 			.on( 'mouseover', tip.show )
 			.on( 'mouseout', tip.hide );
 
+	window.charts.a11y( d3.select( '#month-chart svg' ), '.bar', function ( d ) {
+		return data[ d.x ][ 0 ] + ' ' + d.ns + ': ' + d.y;
+	}, tip.show, tip.hide );
+
 };
