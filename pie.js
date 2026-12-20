@@ -36,15 +36,15 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 
 	var arc, arcOver, pie, svg, chart, legend, u, g, paths, over, out;
 
-	arc = d3.svg.arc()
+	arc = d3.arc()
 		.outerRadius( radius )
 		.innerRadius( 0 );
 
-	arcOver = d3.svg.arc()
+	arcOver = d3.arc()
 		.outerRadius( radius * 1.1 )
 		.innerRadius( 0 );
 
-	pie = d3.layout.pie()
+	pie = d3.pie()
 		.sort( null )
 		.value( function ( d ) {
 			return d.value;
@@ -96,9 +96,10 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 	/**
 	 * Highlight a slice and its legend entry.
 	 *
+	 * @param {Event} event
 	 * @param {Object} d Datum of the slice
 	 */
-	over = function ( d ) {
+	over = function ( event, d ) {
 		var leg = u.filter( function ( dd ) {
 			return dd.data.id === d.data.id;
 		} );
@@ -118,9 +119,10 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 	/**
 	 * Undo the highlighting of a slice and its legend entry.
 	 *
+	 * @param {Event} event
 	 * @param {Object} d Datum of the slice
 	 */
-	out = function ( d ) {
+	out = function ( event, d ) {
 		var self = d3.select( this ).interrupt(),
 			leg = u.filter( function ( dd ) {
 				return dd.data.id === d.data.id;
@@ -128,7 +130,7 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 
 		if ( !self.classed( 'selected' ) ) {
 			self.transition()
-				.ease( 'bounce' )
+				.ease( d3.easeBounce )
 				.duration( 500 )
 				.attr( 'd', arc );
 		}
@@ -139,7 +141,7 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 		leg.selectAll( 'circle' )
 			.interrupt()
 		.transition()
-			.ease( 'bounce' )
+			.ease( d3.easeBounce )
 			.duration( 500 )
 			.attr( 'r', 5 );
 	};

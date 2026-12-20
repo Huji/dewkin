@@ -28,7 +28,6 @@ var test = require( 'node:test' ),
 		'twitter-bootstrap': [ 'bootstrap', [ 'dist' ] ],
 		'bootstrap-icons': [ 'bootstrap-icons', [ '' ] ],
 		d3: [ 'd3', [ '', 'dist' ] ],
-		'd3-tip': [ 'd3-tip', [ '' ] ],
 		leaflet: [ 'leaflet', [ 'dist' ] ]
 	},
 	namespaces = {
@@ -68,14 +67,15 @@ function cdnFile( pathname ) {
 	if ( !lib ) {
 		return null;
 	}
-	// eslint-disable-next-line security/detect-non-literal-require
-	installed = require( lib[ 0 ] + '/package.json' ).version;
+	installed = JSON.parse( fs.readFileSync(
+		path.join( root, 'node_modules', lib[ 0 ], 'package.json' ), 'utf8'
+	) ).version;
 	assert.equal(
 		installed,
 		m[ 2 ],
 		'devDependency ' + lib[ 0 ] + ' must match the version loaded by index.html'
 	);
-	file = m[ 3 ] === 'd3-tip.min.js' ? 'index.js' : m[ 3 ];
+	file = m[ 3 ];
 	return lib[ 1 ].map( function ( dir ) {
 		return path.join( root, 'node_modules', lib[ 0 ], dir, file );
 	} ).find( fs.existsSync );
@@ -176,7 +176,7 @@ async function open( env, options ) {
 				route.fulfill( { json: body, headers: { 'Access-Control-Allow-Origin': '*' } } ) :
 				route.fulfill( { status: 500, body: 'error', headers: { 'Access-Control-Allow-Origin': '*' } } );
 		}
-		if ( /tile\.openstreetmap\.org$/.test( url.hostname ) ) {
+		if ( /(^|\.)tile\.openstreetmap\.org$|^commons\.wikimedia\.org$/.test( url.hostname ) ) {
 			return route.fulfill( { body: png, contentType: 'image/png' } );
 		}
 		problems.push( 'unexpected request: ' + url.href );
@@ -226,8 +226,51 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 			return document.querySelectorAll( '#punchcard-chart circle' ).length === 168;
 		} );
 
+		await page.locator( '#ns-chart .arc path' ).first().dispatchEvent( 'mouseover' );
+		assert.equal( await page.locator( '#ns-chart .leg text[font-weight="bold"]' ).count(), 1 );
+		await page.locator( '#ns-chart .arc path' ).first().dispatchEvent( 'mouseout' );
+		assert.equal( await page.locator( '#ns-chart .leg text[font-weight="bold"]' ).count(), 0 );
+
 		assert.equal( await page.locator( '#status-text' ).innerText(), '' );
 		assert.equal( await page.locator( '#cancel-load' ).isHidden(), true );
+		assert.deepEqual( opened.problems, [] );
+		await page.context().close();
+	} );
+
+	await t.test( 'chart tooltips follow the mouse and the keyboard', async function () {
+		opened = await open( env, {} );
+		page = opened.page;
+		await page.waitForSelector( '#month-chart rect.bar', { state: 'attached' } );
+		await page.click( 'a[href="#punchcard"]' );
+		await page.waitForSelector( '#punchcard-chart circle', { state: 'attached' } );
+
+		await page.locator( '#punchcard-chart circle' ).nth( 100 ).dispatchEvent( 'mouseover' );
+		await page.waitForSelector( '.svg-tip:visible' );
+		await page.locator( '#punchcard-chart circle' ).nth( 100 ).dispatchEvent( 'mouseout' );
+		assert.equal( await page.locator( '.svg-tip:visible' ).count(), 0 );
+
+		await page.click( 'a[href="#timeline"]' );
+		await page.focus( '#month-chart rect.bar' );
+		assert.match( await page.locator( '.svg-tip:visible' ).innerText(), /: \d+$/ );
+		await page.keyboard.press( 'ArrowRight' );
+		assert.equal( await page.evaluate( function () {
+			return document.activeElement.getAttribute( 'tabindex' );
+		} ), '0' );
+		assert.equal( await page.locator( '#month-chart rect.bar[tabindex="0"]' ).count(), 1 );
+		assert.deepEqual( opened.problems, [] );
+		await page.context().close();
+	} );
+
+	await t.test( 'the map tab shows a marker for a page with coordinates', async function () {
+		opened = await open( env, {} );
+		page = opened.page;
+		await page.waitForSelector( '#general', { state: 'attached' } );
+		await page.waitForFunction( function () {
+			return document.querySelector( '#general' ).textContent.indexOf( 'Total edits' ) !== -1;
+		} );
+		await page.click( 'a[href="#map"]' );
+		await page.waitForSelector( '#map-container .leaflet-marker-icon', { state: 'attached' } );
+		assert.equal( await page.locator( '#map-container .leaflet-marker-icon' ).count(), 1 );
 		assert.deepEqual( opened.problems, [] );
 		await page.context().close();
 	} );
