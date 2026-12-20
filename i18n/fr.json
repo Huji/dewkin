@@ -34,5 +34,19 @@
 	"cancel": "Annuler",
 	"rate limited": "Le serveur est occupé. Nouvelle tentative dans $1 {{PLURAL:$1|seconde|secondes}}…",
 	"load failed": "Échec du chargement. Veuillez recharger la page pour réessayer.",
-	"loading geodata": "Chargement des données de la carte : $1 %"
+	"loading geodata": "Chargement des données de la carte : $1 %",
+	"user name": "Nom d’utilisateur",
+	"project": "Projet",
+	"inspect": "Inspecter",
+	"form note": "Toutes les contributions de l’utilisateur sont chargées, ce qui peut prendre un certain temps pour les comptes très actifs.",
+	"tag": "Balise",
+	"edits": "Modifications",
+	"live edits": "Modifications actives : $1",
+	"deleted edits": "Modifications supprimées : $1",
+	"total edits": "Total des modifications (y compris supprimées) : $1",
+	"blocked": "Actuellement bloqué par $1, avec une expiration le $2, pour le motif « $3 »",
+	"became": "est devenu $1",
+	"removed": "a perdu $1",
+	"no such user": "L’utilisateur est introuvable ou n’a aucune modification sur ce projet.",
+	"unknown project": "Projet inconnu. Utilisez un identifiant de wiki tel que enwiki."
 }
