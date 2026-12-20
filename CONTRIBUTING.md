@@ -1,22 +1,55 @@
 # Contributing to the Deep Wiki Inspector
 
+DEWKIN lives at <https://github.com/Huji/dewkin>. Issues and pull requests go
+there, and pull requests target the `master` branch. Please do not open them
+against the upstream `ricordisamoa/dewkin` repository.
+
+Security problems should not be reported in a public issue; contact the
+maintainers privately instead (see the Toolforge tool page).
+
+## Getting started
+
+DEWKIN is a static page: there is no build step.
+
+* Run `npm ci` once, then `npm test` before sending a pull request. It runs
+  ESLint (`npm run lint`) and the i18n message check (`npm run banana`).
+  Continuous integration runs the same command.
+* To try the app, serve the folder over HTTP. Opening `index.html` directly
+  (`file://`) does not work, because the translation files cannot be loaded.
+  Permalinks are path-based (`/User_name@enwiki`), so the server must fall back
+  to `index.html` for such paths.
+
 ## JavaScript
 
-* Stick with ECMAScript 5's [strict mode][strict mode].
+* Stick with ECMAScript 5's [strict mode][strict mode]. The ESLint
+  configuration (`wikimedia( 'common' )`) enforces ES5-compatible code; do not
+  use newer syntax without changing it.
 * Follow the [MediaWiki coding conventions][CC].
-* Always [document][CC-doc] new classes and methods.
-* Load third-party libraries from the [cdnjs mirror][cdnjs] at Wikimedia
-  Tool Labs.
+* [Document][CC-doc] every function and method with JSDoc. Lint enforces this
+  for named functions and methods; short inline callbacks are exempt.
+* Load third-party libraries from the [cdnjs mirror][cdnjs] on Toolforge
+  (`tools-static.wmflabs.org`). It is the preferred, privacy-compliant way to
+  load JavaScript libraries on Toolforge. Do not vendor libraries or use other
+  CDNs; only use versions available on the mirror.
 * Use jQuery `Deferred`s and `Promise`s instead of callbacks.
-* Work with dates in UTC flavors, e.g. use `Date#getUTCDate()` instead of
-  `Date#getDate()` and `d3.time.format.utc()` instead of `d3.time.format()`.
-  Mixtures of local and UTC times are likely to cause subtle bugs.
+* Work with dates in UTC, e.g. use `Date#getUTCDate()` instead of
+  `Date#getDate()`, and the UTC variants of date formatters in D3. Mixtures of
+  local and UTC times are likely to cause subtle bugs.
+* Treat everything that comes from a wiki (titles, comments, group names, ...)
+  as untrusted: escape it with `util.escapeHtml` before putting it in HTML.
 
 ## Internationalization
 
-There is no aided translation system yet. You have to copy one of the existing
-JSON files from the `i18n` folder — preferably English or Italian, since those
-are the most up to date. Sorry for the inconvenience.
+Interface messages live in `i18n/<language code>.json`.
+
+* Add new messages to `en.json` and document them in `qqq.json` (the check
+  fails if a message is undocumented or unused).
+* To translate, copy `en.json` to a new `i18n/<language code>.json` (only the
+  base language code, e.g. `fa`, not `fa-IR`) and translate the values. Missing
+  messages fall back to English.
+* Names of months, weekdays and user groups come from the inspected wiki, not
+  from these files.
+* Run `npm test` to validate the files.
 
 [strict mode]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
 [CC]: https://www.mediawiki.org/wiki/Manual:Coding_conventions/JavaScript
