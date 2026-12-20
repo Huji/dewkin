@@ -33,6 +33,18 @@ test( 'longestStreak finds the longest run of consecutive days', function () {
 	assert.deepEqual( streak, [ Date.UTC( 2020, 0, 1 ), Date.UTC( 2020, 0, 3 ) ] );
 } );
 
+test( 'longestStreak uses UTC days whatever the time zone of the viewer', function () {
+	var streak;
+	// 2020-01-01 23:00Z and 2020-01-02 01:00Z are the same day in Los Angeles, but two UTC days
+	process.env.TZ = 'America/Los_Angeles';
+	try {
+		streak = app.longestStreak( [ edit( '2020-01-01T23:00:00Z' ), edit( '2020-01-02T01:00:00Z' ) ] );
+	} finally {
+		process.env.TZ = 'UTC';
+	}
+	assert.deepEqual( streak, [ Date.UTC( 2020, 0, 1 ), Date.UTC( 2020, 0, 2 ) ] );
+} );
+
 test( 'longestStreak sorts its input and does not modify it', function () {
 	var input = [ edit( '2020-01-03T08:00:00Z' ), edit( '2020-01-01T08:00:00Z' ), edit( '2020-01-02T08:00:00Z' ) ],
 		streak = app.longestStreak( input );

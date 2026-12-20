@@ -265,7 +265,7 @@ function longestStreak( array ) {
 		};
 	cc.sort( compareByTimestamp );
 	cc.forEach( function ( ct ) {
-		var d = new Date( ct.timestamp ).setHours( 0, 0, 0, 0 );
+		var d = new Date( ct.timestamp ).setUTCHours( 0, 0, 0, 0 );
 		if ( start === undefined ) {
 			start = d;
 		} else if ( !sameOrNext( last, d ) ) {
