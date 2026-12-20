@@ -1,9 +1,12 @@
 {
 	"name": "dewkin",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"description": "Advanced edit counter for Wikimedia projects, featuring visual data representations.",
 	"scripts": {
 		"test": "grunt test"
+	},
+	"engines": {
+		"node": ">=20"
 	},
 	"devDependencies": {
 		"eslint": "^9.39.5",
@@ -14,7 +17,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/ricordisamoa/dewkin.git"
+		"url": "git+https://github.com/Huji/dewkin.git"
 	},
 	"keywords": [
 		"Wikimedia",
@@ -24,9 +27,14 @@
 		"D3.js"
 	],
 	"author": "Ricordisamoa",
+	"contributors": [
+		{
+			"name": "Huji"
+		}
+	],
 	"license": "GPL-3.0-or-later",
 	"bugs": {
-		"url": "https://github.com/ricordisamoa/dewkin/issues"
+		"url": "https://github.com/Huji/dewkin/issues"
 	},
 	"homepage": "https://dewkin.toolforge.org/"
 }
