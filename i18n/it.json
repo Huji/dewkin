@@ -34,5 +34,19 @@
 	"cancel": "Annulla",
 	"rate limited": "Il server è occupato. Nuovo tentativo tra $1 {{PLURAL:$1|secondo|secondi}}...",
 	"load failed": "Caricamento non riuscito. Ricarica la pagina per riprovare.",
-	"loading geodata": "Caricamento dei dati della mappa: $1%"
+	"loading geodata": "Caricamento dei dati della mappa: $1%",
+	"user name": "Nome utente",
+	"project": "Progetto",
+	"inspect": "Ispeziona",
+	"form note": "Vengono caricati tutti i contributi dell’utente, il che può richiedere del tempo per gli account molto attivi.",
+	"tag": "Tag",
+	"edits": "Modifiche",
+	"live edits": "Modifiche attive: $1",
+	"deleted edits": "Modifiche cancellate: $1",
+	"total edits": "Modifiche totali (incluse quelle cancellate): $1",
+	"blocked": "Attualmente bloccato da $1 con scadenza $2 per il motivo «$3»",
+	"became": "è diventato $1",
+	"removed": "ha perso $1",
+	"no such user": "Utente non trovato oppure senza modifiche su questo progetto.",
+	"unknown project": "Progetto sconosciuto. Usa un ID wiki come enwiki."
 }

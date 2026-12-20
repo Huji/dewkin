@@ -34,5 +34,19 @@
 	"cancel": "Annuleren",
 	"rate limited": "De server is bezet. Opnieuw proberen over $1 {{PLURAL:$1|seconde|seconden}}...",
 	"load failed": "Laden mislukt. Laad de pagina opnieuw om het nog eens te proberen.",
-	"loading geodata": "Kaartgegevens laden: $1%"
+	"loading geodata": "Kaartgegevens laden: $1%",
+	"user name": "Gebruikersnaam",
+	"project": "Project",
+	"inspect": "Inspecteren",
+	"form note": "Alle bijdragen van de gebruiker worden geladen. Dat kan bij zeer actieve accounts even duren.",
+	"tag": "Label",
+	"edits": "Bewerkingen",
+	"live edits": "Actieve bewerkingen: $1",
+	"deleted edits": "Verwijderde bewerkingen: $1",
+	"total edits": "Totaal aantal bewerkingen (inclusief verwijderde): $1",
+	"blocked": "Momenteel geblokkeerd door $1 tot $2 met als reden „$3”",
+	"became": "werd $1",
+	"removed": "verloor $1",
+	"no such user": "De gebruiker is niet gevonden of heeft geen bewerkingen in dit project.",
+	"unknown project": "Onbekend project. Gebruik een wiki-ID zoals enwiki."
 }

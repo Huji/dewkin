@@ -69,3 +69,16 @@ test( 'every message used by the page or the scripts exists in English', functio
 		assert.ok( key in en, 'missing message: ' + key );
 	} );
 } );
+
+test( 'every shipped language translates every English message', function () {
+	var en = readI18n( 'en' );
+	languages.filter( function ( lang ) {
+		return lang !== 'en' && lang !== 'qqq';
+	} ).forEach( function ( lang ) {
+		var messages = readI18n( lang ),
+			missing = Object.keys( en ).filter( function ( key ) {
+				return !( key in messages );
+			} );
+		assert.deepEqual( missing, [], lang + ' lacks messages' );
+	} );
+} );

@@ -34,5 +34,19 @@
 	"cancel": "Abbrechen",
 	"rate limited": "Der Server ist ausgelastet. Neuer Versuch in $1 {{PLURAL:$1|Sekunde|Sekunden}} …",
 	"load failed": "Laden fehlgeschlagen. Bitte die Seite neu laden und es erneut versuchen.",
-	"loading geodata": "Kartendaten werden geladen: $1%"
+	"loading geodata": "Kartendaten werden geladen: $1%",
+	"user name": "Benutzername",
+	"project": "Projekt",
+	"inspect": "Untersuchen",
+	"form note": "Alle Beiträge des Benutzers werden geladen. Das kann bei sehr aktiven Konten eine Weile dauern.",
+	"tag": "Markierung",
+	"edits": "Bearbeitungen",
+	"live edits": "Aktive Bearbeitungen: $1",
+	"deleted edits": "Gelöschte Bearbeitungen: $1",
+	"total edits": "Bearbeitungen insgesamt (einschließlich gelöschter): $1",
+	"blocked": "Derzeit von $1 gesperrt, Sperre läuft ab: $2, Begründung: „$3“",
+	"became": "wurde $1",
+	"removed": "verlor $1",
+	"no such user": "Der Benutzer wurde nicht gefunden oder hat in diesem Projekt keine Bearbeitungen.",
+	"unknown project": "Unbekanntes Projekt. Verwende eine Wiki-ID wie enwiki."
 }
