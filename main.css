@@ -132,14 +132,21 @@ h1 abbr {
 #subject a:not( :hover ) {
 	text-decoration: none;
 }
+#ns-box {
+	max-width: 100%;
+}
+#top-edited {
+	font-size: .875rem;
+}
 #top-edited h2 {
-	font-size: 1.1rem;
+	font-size: 1rem;
 	font-weight: 600;
-	margin-bottom: .75rem;
+	margin-bottom: .5rem;
 }
 #top-edited ul {
-	columns: 2 20rem;
+	columns: 2 14rem;
 	padding-left: 1.25rem;
+	overflow-wrap: anywhere;
 }
 #rights ul {
 	padding-left: 1.25rem;
