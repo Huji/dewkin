@@ -22,7 +22,7 @@ DEWKIN is a static page: there is no build step.
   checks the tabs, the General tab, the charts and the status bar. It is not part of `npm test`.
   Run `npx playwright install chromium` once (or set `PW_CHANNEL=chrome` to use an installed
   Chrome). The CDN libraries are served from `node_modules`, so keep the devDependency versions
-  of jquery, bootstrap, bootstrap-icons, d3, d3-tip and leaflet equal to those in `index.html`.
+  of jquery, bootstrap, bootstrap-icons, d3 and leaflet equal to those in `index.html`.
 * To try the app, serve the folder over HTTP. Opening `index.html` directly
   (`file://`) does not work, because the translation files cannot be loaded.
   Permalinks are path-based (`/User_name@enwiki`), so the server must fall back
