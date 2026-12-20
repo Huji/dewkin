@@ -27,12 +27,7 @@
 		"user analysis",
 		"D3.js"
 	],
-	"author": "Ricordisamoa",
-	"contributors": [
-		{
-			"name": "Huji"
-		}
-	],
+	"author": "Ricordisamoa and Huji Lee",
 	"license": "GPL-3.0-or-later",
 	"bugs": {
 		"url": "https://github.com/Huji/dewkin/issues"
