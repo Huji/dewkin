@@ -188,3 +188,17 @@ test( 'toPunchcard counts edits per UTC weekday and hour', function () {
 		return sum + cell[ 2 ];
 	}, 0 ), 3 );
 } );
+
+test( 'pushTo creates the array on first use and then appends', function () {
+	var map = {};
+	app.pushTo( map, 'a', 1 );
+	app.pushTo( map, 'a', 2 );
+	app.pushTo( map, 'b', 3 );
+	assert.deepEqual( map, { a: [ 1, 2 ], b: [ 3 ] } );
+} );
+
+test( 'every module registers its public names on window.dewkin', function () {
+	[ 'util', 'pushTo', 'longestStreak', 'MediaWikiApi', 'DataGetter', 'Localizer' ].forEach( function ( name ) {
+		assert.ok( app[ name ], name );
+	} );
+} );

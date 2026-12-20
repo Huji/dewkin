@@ -1,0 +1,879 @@
+/**
+ * DEep WiKi INspector (DEWKIN)
+ * Copyright (C) 2013-2026 Ricordisamoa and contributors
+ *
+ * https://meta.wikimedia.org/wiki/User:Ricordisamoa
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+( function () {
+'use strict';
+
+var dk = window.dewkin,
+	util = dk.util,
+	MediaWikiApi = dk.MediaWikiApi,
+	DataGetter = dk.DataGetter,
+	Localizer = dk.Localizer,
+	groupByTag = dk.groupByTag,
+	compareByTimestamp = dk.compareByTimestamp,
+	groupByProgrammingLanguage = dk.groupByProgrammingLanguage,
+	filterByEditSummary = dk.filterByEditSummary,
+	filterByNamespace = dk.filterByNamespace,
+	groupByNamespace = dk.groupByNamespace,
+	groupByMonthAndNamespace = dk.groupByMonthAndNamespace,
+	topEdited = dk.topEdited,
+	toPunchcard = dk.toPunchcard,
+	longestStreak = dk.longestStreak;
+
+window.charts = {};
+
+/**
+ * Main class for the inspector.
+ *
+ * @class
+ *
+ * @param {Object} config Configuration options
+ * @param {string} config.globalApiUrl Address of the api.php endpoint exposing the sitematrix
+ * @param {string} config.userLanguage Language code to get interface messages for
+ * @param {JQuery} config.$form Form element to start the inspector
+ * @param {JQuery} config.$user Input field for the inspected user's name
+ * @param {JQuery} config.$project Input field for the wiki ID
+ * @param {JQuery} config.$init Submit button triggering the inspector
+ * @param {JQuery} config.$general Container for general information
+ * @param {JQuery} config.$topEdited Container for the '(top) edited in namespace' list
+ * @param {JQuery} config.$editSummary Element of the 'edit summary' tab
+ * @param {JQuery} config.$tagsTable Table element for edit tags
+ */
+function Inspector( config ) {
+	this.dataGetter = new DataGetter( {
+		globalApi: new MediaWikiApi( config.globalApiUrl )
+	} );
+	this.localizer = new Localizer( config.userLanguage, this.dataGetter );
+	this.$form = config.$form;
+	this.$user = config.$user;
+	this.$project = config.$project;
+	this.$init = config.$init;
+	this.$general = config.$general;
+	this.$topEdited = config.$topEdited;
+	this.$editSummary = config.$editSummary;
+	this.$tagsTable = config.$tagsTable;
+}
+
+/**
+ * Shorthand for this.localizer.i18n().
+ *
+ * @private
+ * @return {string}
+ */
+Inspector.prototype.i18n = function () {
+	return this.localizer.i18n.apply( this.localizer, arguments );
+};
+
+/**
+ * Shortcut to get a localized message for use in HTML.
+ *
+ * @see Localizer#i18nHtml
+ * @return {string} HTML
+ */
+Inspector.prototype.i18nHtml = function () {
+	return this.localizer.i18nHtml.apply( this.localizer, arguments );
+};
+
+/**
+ * Get a 'span' or 'strong' HTML element for a given sizediff.
+ *
+ * @param {number} sizediff
+ * @return {string} HTML
+ */
+Inspector.prototype.sizediffIndicator = function ( sizediff ) {
+	var className,
+		sizedifftag = Math.abs( sizediff ) > 500 ? 'strong' : 'span';
+	if ( sizediff === 0 ) {
+		className = 'mw-plusminus-null';
+	} else if ( sizediff > 0 ) {
+		className = 'mw-plusminus-pos';
+	} else {
+		className = 'mw-plusminus-neg';
+	}
+	return '<' + sizedifftag + ' class="' + className + '">' +
+		( sizediff > 0 ? '+' : '' ) + this.i18nHtml( 'size-bytes', sizediff ) +
+		'</' + sizedifftag + '>';
+};
+
+/**
+ * Try to get a user name and a project ID from the current location.
+ *
+ * @private
+ */
+Inspector.prototype.tryPermalink = function () {
+	var path, inspData;
+	path = window.location.pathname.split( '/' );
+	if ( path.length === 2 ) {
+		inspData = decodeURIComponent( path[ 1 ] ).split( '@' );
+		if ( inspData.length === 2 ) {
+			this.$user.val( inspData[ 0 ] );
+			this.$project.val( inspData[ 1 ] );
+			this.$form.submit();
+		}
+	}
+};
+
+/**
+ * Suggest values for the user and project input fields, using their datalists.
+ *
+ * User names are looked up after a short pause in typing, and only from the second
+ * character on, to avoid sending an API request for every keystroke.
+ *
+ * @private
+ */
+Inspector.prototype.registerSuggestions = function () {
+	var timer,
+		self = this,
+		latest = 0,
+		$userList = $( '#' + self.$user.attr( 'list' ) ),
+		$projectList = $( '#' + self.$project.attr( 'list' ) ),
+		/**
+		 * Replace the options of a datalist.
+		 *
+		 * @param {JQuery} $list
+		 * @param {string[]} values
+		 */
+		fill = function ( $list, values ) {
+			$list.empty().append( values.map( function ( value ) {
+				return $( '<option>' ).val( value );
+			} ) );
+		};
+
+	fill( $projectList, Object.keys( self.sites ).sort() );
+
+	self.$user.on( 'input', function () {
+		var query = self.$user.val().trim();
+		clearTimeout( timer );
+		if ( query.length < 2 ) {
+			fill( $userList, [] );
+			return;
+		}
+		timer = setTimeout( function () {
+			var func,
+				request = ++latest,
+				dbName = self.$project.val().trim();
+			if ( dbName !== '' && self.sites[ dbName ] ) {
+				self.dataGetter.localApi = new MediaWikiApi( self.sites[ dbName ] + '/w/api.php' );
+				func = 'allUsers';
+			} else {
+				func = 'globalAllUsers';
+			}
+			self.dataGetter[ func ]( query ).done( function ( users ) {
+				// Ignore responses that arrive after a newer request was sent
+				if ( request === latest ) {
+					fill( $userList, users.map( function ( user ) {
+						return user.name;
+					} ) );
+				}
+			} );
+		}, 300 );
+	} );
+};
+
+/**
+ * Handle the 'submit' event on the form.
+ *
+ * @private
+ * @param {JQuery.Event} event Submit event
+ */
+Inspector.prototype.onSubmit = function ( event ) {
+	var project;
+	event.preventDefault();
+	this.project = project = this.$project.val();
+	this.wikipath = this.sites[ project ] + '/wiki/';
+	this.dataGetter.localApi = new MediaWikiApi( this.sites[ project ] + '/w/api.php' );
+	this.dataGetter.user = this.user = this.$user.val().replace( /_/g, ' ' );
+
+	// 'Permalink'
+	if ( window.history.pushState && window.location.pathname === '/' ) {
+		window.history.pushState(
+			{},
+			'',
+			'/' + this.user.replace( / /g, '_' ) + '@' + project
+		);
+	}
+
+	// The i18n messages are not loaded yet at this point
+	this.$form.find( 'input' ).prop( 'disabled', true );
+	this.$init.prop( 'disabled', true ).find( 'span' ).text( 'Loading...' );
+
+	this.realStart();
+};
+
+/**
+ * Get the localized name of a namespace, falling back to 'ns-' and its number.
+ *
+ * @private
+ * @param {number} number The namespace id
+ * @return {string} The namespace name
+ */
+Inspector.prototype.namespaceName = function ( number ) {
+	return this.namespaces[ number ] ?
+		this.namespaces[ number ].name.replace( /^(Talk)?$/, 'Article $1' ).trim() :
+		( 'ns-' + number );
+};
+
+/**
+ * Generate the pie chart of edits by namespace.
+ *
+ * @private
+ */
+Inspector.prototype.generateNamespacesChart = function () {
+	var inspector, contribsByNamespace, nsIdsSortedByNumberOfEdits,
+		nsChartData, nsChart;
+
+	inspector = this;
+	contribsByNamespace = groupByNamespace( inspector.contribs, inspector.nsNumbers, true );
+	nsIdsSortedByNumberOfEdits = Object.keys( contribsByNamespace ).sort( function ( a, b ) {
+		return contribsByNamespace[ b ].length - contribsByNamespace[ a ].length;
+	} );
+	nsChartData = nsIdsSortedByNumberOfEdits.filter( function ( ns ) {
+		// only namespaces with contributions
+		return contribsByNamespace[ ns ].length > 0;
+	} )
+	.map( function ( ns ) {
+		var nsName = inspector.namespaceName( ns );
+		return {
+			id: ns,
+			name: nsName,
+			value: contribsByNamespace[ ns ].length,
+			label: nsName + inspector.i18n( 'colon-separator' ) +
+				inspector.localizer.percent(
+					contribsByNamespace[ ns ].length,
+					inspector.contribs.length
+				),
+			color: util.colorFromNamespace( ns )
+		};
+	} );
+	nsChart = window.charts.pie( '#ns-chart', 20, 20, 600, 400, 150, nsChartData );
+	nsChart.paths
+	.on( 'click', function ( d ) {
+		var te,
+			self = d3.select( this );
+		if ( self.classed( 'selected' ) ) {
+			self
+				.interrupt()
+				.classed( 'selected', false )
+				.attr( 'd', nsChart.arcOver );
+			inspector.$topEdited.hide( 'fast' );
+			nsChart.svg.attr( 'width', 600 );
+		} else {
+			nsChart.svg.attr( 'width', 340 );
+			nsChart.g.selectAll( 'path' )
+				.interrupt()
+				.filter( function () {
+					return this !== self;
+				} )
+				.classed( 'selected', false )
+				.attr( 'd', nsChart.arc );
+			self
+				.classed( 'selected', true )
+				.attr( 'd', nsChart.arcOver );
+			te = topEdited( filterByNamespace( inspector.contribs, parseInt( d.data.id ) ) );
+			inspector.$topEdited
+			.empty()
+			.append(
+				$( '<h2>' )
+				.text(
+					inspector.i18n(
+						te[ 1 ] ? 'top edited in ns' : 'edited in ns',
+						Object.keys( te[ 0 ] ).length,
+						d.data.name
+					)
+				)
+			)
+			.append(
+				$( '<ul>' ).append(
+					$.map( te[ 0 ], function ( v, k ) {
+						return $( '<a>' )
+							.text( k )
+							.attr( 'href', inspector.wikipath + k )
+							.appendTo( '<li>' + v + ' - </li>' )
+							.parent();
+					} )
+				)
+			).show( 'fast' );
+		}
+	} );
+};
+
+/**
+ * Generate the pie chart of edits by programming language.
+ *
+ * @private
+ */
+Inspector.prototype.generateProgrammingLanguagesChart = function () {
+	var langs, sortedLangExts, codeChartData,
+		self = this;
+
+	langs = groupByProgrammingLanguage( self.contribs );
+	sortedLangExts = Object.keys( langs ).sort( function ( a, b ) {
+		return langs[ b ].length - langs[ a ].length;
+	} );
+	codeChartData = sortedLangExts.map( function ( ext ) {
+		var langName = util.programmingLanguages[ ext ][ 0 ];
+		return {
+			id: ext,
+			name: langName,
+			value: langs[ ext ].length,
+			label: langName + self.i18n( 'colon-separator' ) +
+				self.localizer.percent( langs[ ext ].length, self.contribs.length ),
+			color: '#' + util.programmingLanguages[ ext ][ 1 ]
+		};
+	} );
+	window.charts.pie( '#code-chart', 20, 20, 520, 400, 150, codeChartData );
+};
+
+/**
+ * For performance and technical reasons, the map is generated on demand.
+ *
+ * @private
+ */
+Inspector.prototype.registerMapTab = function () {
+	var self = this;
+
+	$( 'li>a[href="#map"]' )
+	.one( 'shown.bs.tab', function () {
+		$( '#map' ).append( 'Loading geodata...' );
+		self.lastPercent = undefined;
+		self.dataGetter.geoData(
+			filterByNamespace( self.contribs, [ 0, 6 ] ),
+			function ( loaded, total ) {
+				self.showProgress( 'loading geodata', loaded, total, 100 );
+			}
+		)
+		.fail( function () {
+			self.setStatus( self.i18n( 'load failed' ), false );
+		} )
+		.done( function ( geodata ) {
+			var maxEdits, scale, map;
+			self.setStatus( '', false );
+			if ( geodata.length > 0 ) {
+				$( '#map' ).empty()
+				.append( $( '<p>' ).text( self.i18n( 'map desc' ) ) )
+				.append( $( '<div>' ).attr( 'id', 'map-container' ).css( 'height', '400px' ) );
+
+				maxEdits = geodata[ 0 ].numedits;
+				scale = d3.scale.sqrt()
+					.domain( [ 0, maxEdits ] )
+					.range( [ 0, 20 ] );
+				map = L.map( 'map-container' ).setView( [ 0, 0 ], 2 );
+				new L.TileLayer(
+					'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+					{
+						minZoom: 2,
+						maxZoom: 18,
+						attribution: 'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+					}
+				)
+				.addTo( map );
+				geodata.forEach( function ( marker ) {
+					var edits,
+						sizediff = self.sizediffIndicator( marker.sizediff ),
+						markerRadius = scale( marker.numedits );
+					if ( marker.revid ) {
+						edits = '<a href="' + util.escapeHtml( self.wikipath ) + '?diff=' + parseInt( marker.revid ) + '">' +
+							self.i18nHtml( 'nchanges', '1' ) +
+							'</a>';
+					} else {
+						edits = self.i18nHtml( 'nchanges', marker.numedits );
+					}
+					L.marker( marker.coords, {
+						icon: L.icon( {
+							iconUrl: 'https://commons.wikimedia.org/wiki/Special:Filepath/Location_dot_' +
+								util.markerColors[
+									Math.floor( Math.random() * util.markerColors.length )
+								] +
+								'.svg',
+							iconSize: [ markerRadius, markerRadius ]
+						} )
+					} )
+					.addTo( map )
+					.bindPopup(
+						'<strong><a href="' + util.escapeHtml( self.wikipath + encodeURIComponent( marker.title ) ) + '">' +
+						util.escapeHtml( marker.title ) +
+						'</a></strong><br>' +
+						self.i18nHtml( 'bytes with nchanges', sizediff, edits )
+					);
+				} );
+			} else {
+				$( '#map' ).empty().text( self.i18n( 'no geodata' ) );
+			}
+		} );
+	} );
+};
+
+/**
+ * Generate the months chart.
+ *
+ * @private
+ */
+Inspector.prototype.generateMonthsChart = function () {
+	var contribsByMonthAndNamespace, nsIdsSortedByNumericValue,
+		nsNames, nsColors, nsData;
+
+	contribsByMonthAndNamespace = groupByMonthAndNamespace( this.contribs, this.nsNumbers );
+	nsIdsSortedByNumericValue = Object.keys( this.namespaces ).sort( function ( a, b ) {
+		return Number( a ) - Number( b );
+	} );
+	nsNames = nsIdsSortedByNumericValue.map( this.namespaceName.bind( this ) );
+	nsColors = nsIdsSortedByNumericValue.map( util.colorFromNamespace.bind( util ) );
+	nsData = [];
+	$.each( contribsByMonthAndNamespace, function ( month, byNs ) {
+		var p = [ month, [] ];
+		$.each( byNs, function ( ns, c ) {
+			p[ 1 ][ nsIdsSortedByNumericValue.indexOf( ns ) ] = c.length;
+		} );
+		nsData.push( p );
+	} );
+	window.charts.months( nsData, nsNames, nsColors );
+};
+
+/**
+ * Show general information such as first edit, longest streak, etc.
+ *
+ * @private
+ */
+Inspector.prototype.showGeneral = function () {
+	var firstContribDate, latestContribDate, registrationDate, ls;
+
+	if ( 'blockid' in this.userInfo ) {
+		this.$general.append(
+			'<strong>Currently blocked by ' + util.escapeHtml( this.userInfo.blockedby ) +
+			' with an expiry time of ' + util.escapeHtml( this.userInfo.blockexpiry ) +
+			' because "<i>' + util.escapeHtml( this.userInfo.blockreason ) + '</i>"<br>'
+		);
+	}
+
+	firstContribDate = new Date( this.contribs[ 0 ].timestamp );
+	latestContribDate = new Date( this.contribs[ this.contribs.length - 1 ].timestamp );
+
+	if ( this.userInfo.registration !== undefined && this.userInfo.registration !== null ) {
+		registrationDate = new Date( this.userInfo.registration );
+
+		this.$general.append(
+			$( '<a>' )
+			.attr( 'href', this.wikipath + 'Special:Log/newusers?user=' + encodeURIComponent( this.user ) )
+			.text( this.i18n( 'registration date' ) ),
+			document.createTextNode(
+				this.i18n( 'colon-separator' ) +
+				registrationDate.toUTCString() +
+				this.i18n( 'word-separator' ) +
+				this.i18n( 'parentheses',
+					this.localizer.dateDiff( registrationDate, new Date(), 4, true )
+				)
+			),
+			'<br>'
+		);
+	}
+
+	this.$general
+	.append(
+		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ 0 ].revid ) + '">' +
+		this.i18nHtml( 'first edit' ) +
+		'</a>' +
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( firstContribDate.toUTCString() ) +
+		this.i18nHtml( 'word-separator' ) +
+		this.i18nHtml( 'parentheses',
+			util.escapeHtml( this.localizer.dateDiff( firstContribDate, new Date(), 4, true ) )
+		) +
+		'<br>'
+	)
+	.append(
+		'<a href="' + util.escapeHtml( this.wikipath ) + '?diff=' + parseInt( this.contribs[ this.contribs.length - 1 ].revid ) + '">' +
+		this.i18nHtml( 'most recent edit' ) +
+		'</a>' +
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( latestContribDate.toUTCString() ) +
+		this.i18nHtml( 'word-separator' ) +
+		this.i18nHtml( 'parentheses',
+			util.escapeHtml( this.localizer.dateDiff( latestContribDate, new Date(), 5, true ) )
+		) +
+		'<br>'
+	)
+	.append( 'Live edits: ' + this.contribs.length.toLocaleString() + '<br>' );
+
+	if ( this.userInfo.editcount !== undefined ) {
+		this.$general.append(
+			'Deleted edits: ' + ( this.userInfo.editcount - this.contribs.length ).toLocaleString(),
+			'<br>',
+			'<b>Total edits (including deleted): ' + this.userInfo.editcount.toLocaleString() + '</b>',
+			'<br>'
+		);
+	}
+
+	this.$general
+	.append(
+		'<a href="' + util.escapeHtml( this.wikipath + 'Special:Log/upload?user=' + encodeURIComponent( this.user ) ) + '">' +
+		this.i18nHtml( 'uploads link' ) +
+		'</a>' +
+		this.i18nHtml( 'colon-separator' ) + util.escapeHtml( this.uploads.length.toLocaleString() ) + '<br>'
+	);
+
+	ls = longestStreak( this.contribs );
+
+	if ( ls.length === 2 ) {
+		this.$general.append(
+			this.i18nHtml( 'longest streak' ) + this.i18nHtml( 'colon-separator' ) +
+			util.escapeHtml( ls.map( function ( d ) {
+				return new Date( d ).toUTCString();
+			} ).join( ' - ' ) ) +
+			this.i18nHtml( 'word-separator' ) +
+			this.i18nHtml( 'parentheses',
+				this.i18nHtml( 'days',
+					( new Date( ls[ 1 ] ).getTime() - new Date( ls[ 0 ] ).getTime() ) / 86400000 + 1
+				)
+			) +
+			'<br>'
+		);
+	}
+
+	this.$general
+	.append(
+		this.i18nHtml( 'executed in',
+			this.i18nHtml( 'duration-seconds',
+				Math.floor( ( Date.now() - this.startDate.getTime() ) / 10 ) / 100
+			)
+		)
+	);
+};
+
+/**
+ * @typedef {Object} RightsLogEvent
+ * @property {number} logid
+ * @property {{oldgroups: string[], newgroups: string[]}} params
+ * @property {string} timestamp
+ */
+
+/**
+ * Get a <li> element from a user groups change.
+ *
+ * @private
+ * @param {RightsLogEvent} logevt The log event with params
+ * @return {JQuery} The list item
+ */
+Inspector.prototype.mapRights = function ( logevt ) {
+	var oldGroups = logevt.params.oldgroups,
+		newGroups = logevt.params.newgroups,
+		addedGroups = newGroups.filter( function ( el ) {
+			return el !== '' && oldGroups.indexOf( el ) === -1;
+		} ),
+		removedGroups = oldGroups.filter( function ( el ) {
+			return el !== '' && newGroups.indexOf( el ) === -1;
+		} ),
+		msg = [];
+	if ( addedGroups.length > 0 ) {
+		msg.push( 'became ' + this.localizer.listToHtml( addedGroups.map(
+			this.localizer.groupColor.bind( this.localizer )
+		) ) );
+	}
+	if ( removedGroups.length > 0 ) {
+		msg.push( 'removed ' + this.localizer.listToHtml( removedGroups.map(
+			this.localizer.groupColor.bind( this.localizer )
+		) ) );
+	}
+	return $( '<li>' ).html(
+		// Permalink requires commit 1b294bd3c538c874156d9f924200cbf659789dfb in MediaWiki core
+		'<a href="' + util.escapeHtml( this.wikipath ) + 'Special:Redirect/logid/' + parseInt( logevt.logid ) + '">' +
+		util.escapeHtml( new Date( logevt.timestamp ).toLocaleString() ) +
+		'</a>' + this.i18nHtml( 'colon-separator' ) + this.localizer.listToHtml( msg )
+	);
+};
+
+/**
+ * Get an <h3> or a <ul> element for the rights tab.
+ *
+ * @private
+ * @param {RightsLogEvent[]} rights Log events
+ * @return {JQuery}
+ */
+Inspector.prototype.getRights = function ( rights ) {
+	if ( rights.length === 0 ) {
+		return $( '<h3>' ).text( this.i18n( 'no log entries' ) );
+	}
+
+	return $( '<ul>' )
+		.append( rights.map( this.mapRights.bind( this ) ) );
+};
+
+/**
+ * Show information about rights changes to the inspected user's account.
+ *
+ * @private
+ * @param {RightsLogEvent[]} rights Log events
+ */
+Inspector.prototype.showRights = function ( rights ) {
+	$( '#rights' ).append( this.getRights( rights ) );
+
+	$( '<span>' )
+	.addClass( 'badge rounded-pill text-bg-secondary' )
+	.text( rights.length )
+	.appendTo( 'li>a[href="#rights"]' );
+};
+
+/**
+ * Get a <tr> element for the tags table.
+ *
+ * @private
+ * @param {Object} tagsData Contributions grouped by tag
+ * @param {string} tag The name of the tag
+ * @return {JQuery} Table row
+ */
+Inspector.prototype.mapTag = function ( tagsData, tag ) {
+	return $( '<tr>' )
+		.append(
+			$( '<td>' ).text( tag ),
+			$( '<td>' ).text( this.localizer.percent(
+				tagsData[ tag ].length,
+				this.contribs.length
+			) )
+		);
+};
+
+/**
+ * Generate the tag table.
+ *
+ * @private
+ */
+Inspector.prototype.showTags = function () {
+	var tagsData = groupByTag( this.contribs ),
+	sortedTagNames = Object.keys( tagsData ).sort( function ( a, b ) {
+		return tagsData[ b ].length - tagsData[ a ].length;
+	} );
+
+	this.$tagsTable.find( 'tbody' )
+	.append( sortedTagNames.map( this.mapTag.bind( this, tagsData ) ) );
+};
+
+/**
+ * Get information about the use of edit summary by the inspected user.
+ *
+ * @private
+ */
+Inspector.prototype.showEditSummary = function () {
+	this.$editSummary
+	.append(
+		$( '<p>' )
+		.text(
+			this.i18n(
+				'edit summary percent',
+				this.localizer.percent(
+					filterByEditSummary( this.contribs ).length,
+					this.contribs.length
+				)
+			)
+		)
+	);
+};
+
+/**
+ * Start the inspection.
+ *
+ * @private
+ */
+Inspector.prototype.realStart = function () {
+	var self = this;
+	self.startDate = new Date();
+	/**
+	 * Tell the user the server is busy and when the request will be retried.
+	 *
+	 * @param {number} seconds Delay before the retry
+	 */
+	MediaWikiApi.onRetry = function ( seconds ) {
+		self.lastPercent = undefined;
+		self.setStatus( self.i18n( 'rate limited', seconds ), true );
+	};
+	self.dataGetter.namespaces().done( function ( namespaces ) {
+		var toLoadMsgs;
+		self.namespaces = namespaces;
+		self.nsNumbers = $.map( self.namespaces, function ( e ) {
+			return e.id;
+		} );
+		toLoadMsgs = self.localizer.getEssentialMessages();
+		self.dataGetter.rightsLog().done( function ( rights ) {
+			rights.forEach( function ( logevt ) {
+				var oldGroups = logevt.params.oldgroups,
+					newGroups = logevt.params.newgroups;
+				oldGroups.concat( newGroups ).forEach( function ( group ) {
+					var msg = 'group-' + group + '-member';
+					if ( toLoadMsgs.indexOf( msg ) === -1 ) {
+						toLoadMsgs.push( msg );
+					}
+				} );
+			} );
+			self.localizer.loadMessages( toLoadMsgs ).done( function () {
+				$( '[data-msg]' ).each( function () {
+					$( this ).text( self.localizer.messages[ this.dataset.msg ] );
+				} );
+				self.showRights( rights );
+				// The i18n messages are only guaranteed to be loaded at this point
+				self.setStatus( self.i18n( 'loading' ), true );
+				self.dataGetter.contribs( self.onContribsProgress.bind( self ) )
+				.fail( function () {
+					self.setStatus( self.i18n( 'load failed' ), false );
+				} )
+				.done( function ( userData ) {
+					self.setStatus( '', false );
+					self.contribs = userData.contribs;
+					self.contribs.sort( compareByTimestamp );
+					self.userInfo = userData.info;
+
+					self.showResults();
+					self.generateNamespacesChart();
+
+					/* Tags table */
+					self.showTags();
+
+					/* Programming languages chart */
+					self.generateProgrammingLanguagesChart();
+
+					/* GitHub-like Punchcard */
+					window.charts.punchcard(
+						toPunchcard( self.contribs ),
+						self.localizer.weekdays,
+						function ( n ) {
+							return self.i18n( 'nedits bold', n );
+						}
+					);
+					self.registerMapTab();
+					self.generateMonthsChart();
+					self.dataGetter.uploads().done( function ( uploads ) {
+						self.uploads = uploads;
+						self.showGeneral();
+					} );
+					self.showEditSummary();
+				} );
+			} );
+		} );
+	} );
+};
+
+/**
+ * Switch from the landing form to the results.
+ *
+ * @private
+ */
+Inspector.prototype.showResults = function () {
+	$( '#app-header' ).removeClass( 'landing' );
+	$( '#landing' ).remove();
+	$( '#subject' )
+		.empty()
+		.append(
+			$( '<a>' )
+				.attr( 'href', this.wikipath + 'User:' + encodeURIComponent( this.user ) )
+				.text( this.user ),
+			$( '<span>' ).addClass( 'text-body-secondary' ).text( ' @ ' + this.project )
+		)
+		.prop( 'hidden', false );
+	$( '#results' ).prop( 'hidden', false );
+};
+
+/**
+ * Show a message in the status bar, optionally with a Cancel button.
+ *
+ * @param {string} text Plain text; empty to clear
+ * @param {boolean} cancellable Whether to show the Cancel button
+ */
+Inspector.prototype.setStatus = function ( text, cancellable ) {
+	var $cancel = $( '#cancel-load' );
+	$( '#status-text' ).text( text );
+	if ( cancellable ) {
+		$cancel.text( this.i18n( 'cancel' ) ).prop( 'hidden', false );
+	} else {
+		$cancel.prop( 'hidden', true );
+	}
+};
+
+/**
+ * Show progress in the status bar, in steps of 5%.
+ *
+ * The status is only updated when it would change; onRetry resets lastPercent so that the
+ * progress message replaces a "server is busy" message once requests succeed again.
+ *
+ * @private
+ * @param {string} msg Message key; $1 is the percentage
+ * @param {number} loaded Items fetched so far
+ * @param {number|undefined} total Total number of items, if known
+ * @param {number} cap Highest percentage to report before loading finishes
+ */
+Inspector.prototype.showProgress = function ( msg, loaded, total, cap ) {
+	var percent = total ? Math.min( cap, Math.floor( loaded * 100 / total / 5 ) * 5 ) : null;
+	if ( percent !== this.lastPercent ) {
+		this.lastPercent = percent;
+		this.setStatus(
+			percent === null ? this.i18n( 'loading' ) : this.i18n( msg, percent ),
+			true
+		);
+	}
+};
+
+/**
+ * Report progress while contributions are being fetched.
+ *
+ * The edit count includes deleted edits, which are not returned by the API, so
+ * progress is capped at 95% until loading actually finishes.
+ *
+ * @private
+ * @param {number} loaded Contributions fetched so far
+ * @param {number|undefined} total Total edit count of the user
+ */
+Inspector.prototype.onContribsProgress = function ( loaded, total ) {
+	this.showProgress( 'loading contribs', loaded, total, 95 );
+};
+
+/**
+ * Called once the site matrix has loaded.
+ *
+ * @private
+ * @param {Object} sites Map of project IDs to URLs
+ */
+Inspector.prototype.onSiteMatrix = function ( sites ) {
+	this.sites = sites;
+	this.registerSuggestions();
+	this.$form.on( 'submit', this.onSubmit.bind( this ) );
+	// Reloading the base page aborts all pending requests
+	$( '#cancel-load' ).on( 'click', function () {
+		window.location.assign( './' );
+	} );
+	this.tryPermalink();
+};
+
+/**
+ * Actually initialize the inspector.
+ */
+Inspector.prototype.start = function () {
+	this.dataGetter.siteMatrix().done( this.onSiteMatrix.bind( this ) );
+};
+
+$( document ).ready( function () {
+	new Inspector( {
+		globalApiUrl: 'https://meta.wikimedia.org/w/api.php',
+		userLanguage: navigator.language,
+		$form: $( '#form' ),
+		$user: $( '#u' ),
+		$project: $( '#p' ),
+		$init: $( '#init' ),
+		$general: $( '#general' ),
+		$topEdited: $( '#top-edited' ),
+		$editSummary: $( '#edit-summary' ),
+		$tagsTable: $( '#tags-table' )
+	} )
+	.start();
+} );
+
+} )();

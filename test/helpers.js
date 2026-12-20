@@ -7,7 +7,7 @@ var fs = require( 'fs' ),
 	path = require( 'path' );
 
 /**
- * Minimal jQuery stand-in: just what main.js needs at load time and in the tested code.
+ * Minimal jQuery stand-in: just what the modules need at load time and in the tested code.
  *
  * @return {Function}
  */
@@ -71,11 +71,16 @@ global.document = {};
 global.$ = makeJQueryStub();
 
 /**
- * The internals of main.js, exposed for testing.
+ * The internals of the modules, exposed for testing.
  *
  * @type {Object}
  */
-module.exports = require( path.join( __dirname, '..', 'main.js' ) );
+require( '../util.js' );
+require( '../stats.js' );
+require( '../api.js' );
+require( '../localizer.js' );
+require( '../inspector.js' );
+module.exports = window.dewkin;
 
 /**
  * Read one of the shipped i18n files.
