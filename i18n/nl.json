@@ -13,7 +13,6 @@
 	"longest streak": "Langste strook",
 	"edited in ns": "$1 {{PLURAL:$1|pagina|pagina's}} bewerkt in naamruimte \"$2\"",
 	"top edited in ns": "Top $1 {{PLURAL:$1|pagina|paginas}} bewerkt in naamruimte \"$2\"",
-	"executed in": "Uitgevoerd in $1.",
 	"edit summary": "Bewerkingssamenvatting",
 	"edit summary desc": "Deze tab laat een aantal statistieken zien over het gebruik van bewerkingssamenvattingen van de gebruiker.",
 	"edit summary percent": "Bewerkingen met samenvattingen: $1",
@@ -41,12 +40,16 @@
 	"form note": "Alle bijdragen van de gebruiker worden geladen. Dat kan bij zeer actieve accounts even duren.",
 	"tag": "Label",
 	"edits": "Bewerkingen",
-	"live edits": "Actieve bewerkingen: $1",
-	"deleted edits": "Verwijderde bewerkingen: $1",
-	"total edits": "Totaal aantal bewerkingen (inclusief verwijderde): $1",
+	"live edits": "Actieve bewerkingen",
+	"deleted edits": "Verwijderde bewerkingen",
+	"total edits": "Totaal aantal bewerkingen (inclusief verwijderde)",
 	"blocked": "Momenteel geblokkeerd door $1 tot $2 met als reden „$3”",
 	"became": "werd $1",
 	"removed": "verloor $1",
 	"no such user": "De gebruiker is niet gevonden of heeft geen bewerkingen in dit project.",
-	"unknown project": "Onbekend project. Gebruik een wiki-ID zoals enwiki."
+	"unknown project": "Onbekend project. Gebruik een wiki-ID zoals enwiki.",
+	"group account": "Account",
+	"group contributions": "Bijdragen",
+	"group activity": "Activiteit",
+	"ns chart hint": "Klik op een deel om de meest bewerkte pagina’s in die naamruimte te tonen."
 }

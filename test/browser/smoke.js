@@ -213,9 +213,12 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		text = await page.locator( '#general' ).innerText();
 		assert.match( text, /Registration date/ );
 		assert.match( text, /Longest streak/ );
-		assert.match( text, /Live edits: 30/ );
-		assert.match( text, /Deleted edits: 10/ );
-		assert.match( text, /Total edits \(including deleted\): 40/ );
+		assert.match( text, /Live edits\s+30/ );
+		assert.match( text, /Deleted edits\s+10/ );
+		assert.match( text, /Total edits \(including deleted\)\s+40/ );
+		assert.doesNotMatch( text, /Executed in/ );
+		assert.deepEqual( await page.locator( '#general .card-header' ).allInnerTexts(), [ 'Account', 'Contributions', 'Activity' ] );
+		assert.match( await page.locator( '#overview' ).innerText(), /Click a slice to list the most edited pages/ );
 		assert.match( text, /UTC/ );
 
 		assert.ok( await page.locator( '#ns-chart svg path' ).count() > 0, 'namespace chart' );

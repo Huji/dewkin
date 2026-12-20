@@ -13,7 +13,6 @@
 	"longest streak": "Longest streak",
 	"edited in ns": "$1 {{PLURAL:$1|page|pages}} edited in namespace \"$2\"",
 	"top edited in ns": "Top $1 {{PLURAL:$1|page|pages}} edited in namespace \"$2\"",
-	"executed in": "Executed in $1.",
 	"edit summary": "Edit summary",
 	"edit summary desc": "This tab shows some statistics about the usage of edit summary by the user.",
 	"edit summary percent": "Edits with non-empty summary: $1",
@@ -41,12 +40,16 @@
 	"form note": "All contributions of the user are loaded, which can take a while for very active accounts.",
 	"tag": "Tag",
 	"edits": "Edits",
-	"live edits": "Live edits: $1",
-	"deleted edits": "Deleted edits: $1",
-	"total edits": "Total edits (including deleted): $1",
+	"live edits": "Live edits",
+	"deleted edits": "Deleted edits",
+	"total edits": "Total edits (including deleted)",
 	"blocked": "Currently blocked by $1 with an expiry time of $2 because \"$3\"",
 	"became": "became $1",
 	"removed": "removed $1",
 	"no such user": "The user was not found or has no edits on this project.",
-	"unknown project": "Unknown project. Use a wiki ID such as enwiki."
+	"unknown project": "Unknown project. Use a wiki ID such as enwiki.",
+	"group account": "Account",
+	"group contributions": "Contributions",
+	"group activity": "Activity",
+	"ns chart hint": "Click a slice to list the most edited pages in that namespace."
 }

@@ -13,7 +13,6 @@
 	"longest streak": "Serie più lunga",
 	"edited in ns": "$1 {{PLURAL:$1|pagina modificata|pagine modificate}} nel namespace \"$2\"",
 	"top edited in ns": "Le $1 pagine più modificate nel namespace \"$2\"",
-	"executed in": "Eseguito in $1.",
 	"edit summary": "Sommario delle modifiche",
 	"edit summary desc": "Questa scheda mostra alcune statistiche sull'uso del sommario delle modifiche da parte dell'utente.",
 	"edit summary percent": "Modifiche con sommario delle modifiche non vuoto: $1",
@@ -41,12 +40,16 @@
 	"form note": "Vengono caricati tutti i contributi dell’utente, il che può richiedere del tempo per gli account molto attivi.",
 	"tag": "Tag",
 	"edits": "Modifiche",
-	"live edits": "Modifiche attive: $1",
-	"deleted edits": "Modifiche cancellate: $1",
-	"total edits": "Modifiche totali (incluse quelle cancellate): $1",
+	"live edits": "Modifiche attive",
+	"deleted edits": "Modifiche cancellate",
+	"total edits": "Modifiche totali (incluse quelle cancellate)",
 	"blocked": "Attualmente bloccato da $1 con scadenza $2 per il motivo «$3»",
 	"became": "è diventato $1",
 	"removed": "ha perso $1",
 	"no such user": "Utente non trovato oppure senza modifiche su questo progetto.",
-	"unknown project": "Progetto sconosciuto. Usa un ID wiki come enwiki."
+	"unknown project": "Progetto sconosciuto. Usa un ID wiki come enwiki.",
+	"group account": "Account",
+	"group contributions": "Contributi",
+	"group activity": "Attività",
+	"ns chart hint": "Fai clic su una fetta per elencare le pagine più modificate in quel namespace."
 }
