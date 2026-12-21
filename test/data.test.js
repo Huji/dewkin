@@ -223,3 +223,19 @@ test( 'topCounts ranks values, keeps numeric-looking ones in order and reports o
 	assert.equal( app.topCounts( values )[ 0 ].length, 30 );
 	assert.equal( app.topCounts( values )[ 1 ], true );
 } );
+
+test( 'filterByDateRange keeps the edits of the days in the range, both ends included', function () {
+	var edits = [
+		'2024-01-31T23:59:59Z', '2024-02-01T00:00:00Z', '2024-02-15T12:00:00Z',
+		'2024-02-29T23:59:59Z', '2024-03-01T00:00:00Z'
+	].map( function ( timestamp ) {
+		return { timestamp: timestamp };
+	} );
+	assert.deepEqual(
+		app.filterByDateRange( edits, '2024-02-01', '2024-02-29' ).map( function ( e ) {
+			return e.timestamp;
+		} ),
+		[ '2024-02-01T00:00:00Z', '2024-02-15T12:00:00Z', '2024-02-29T23:59:59Z' ]
+	);
+	assert.deepEqual( app.filterByDateRange( edits, '2024-02-29', '2024-02-01' ), [] );
+} );

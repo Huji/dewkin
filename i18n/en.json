@@ -51,5 +51,8 @@
 	"ns chart hint": "Click a slice to list the most edited pages in that namespace.",
 	"js edits": "JS file edits",
 	"css edits": "CSS file edits",
-	"top summaries": "Most common edit summaries"
+	"top summaries": "Most common edit summaries",
+	"range from": "From",
+	"range to": "To",
+	"range reset": "Reset"
 }

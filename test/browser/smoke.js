@@ -306,6 +306,25 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		await page.context().close();
 	} );
 
+	await t.test( 'the punch card date range limits the edits shown and can be reset', async function () {
+		opened = await open( env, {} );
+		page = opened.page;
+		await page.click( 'a[href="#punchcard"]' );
+		await page.waitForSelector( '#punchcard-chart circle', { state: 'attached' } );
+		assert.equal( await page.inputValue( '#punchcard-from' ), '2024-03-01' );
+		await page.fill( '#punchcard-from', '2024-03-30' );
+		await page.waitForTimeout( 400 );
+		assert.ok( await page.locator( '#punchcard-chart circle' ).evaluateAll( function ( els ) {
+			return els.filter( function ( el ) {
+				return +el.getAttribute( 'r' ) > 0;
+			} ).length;
+		} ) < 10 );
+		await page.click( '#punchcard-reset' );
+		assert.equal( await page.inputValue( '#punchcard-from' ), '2024-03-01' );
+		assert.deepEqual( opened.problems, [] );
+		await page.context().close();
+	} );
+
 	await t.test( 'a failing API shows the failure message and no Cancel button', async function () {
 		opened = await open( env, { fail: true } );
 		page = opened.page;
