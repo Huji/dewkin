@@ -30,15 +30,9 @@
 window.charts.punchcard = function ( data, weekdays, nedits ) {
 	'use strict';
 
-	var container, style, w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, maxR, r, hour;
+	var w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, maxR, r, hour;
 
-	// Fit the width of the (visible) tab container; its panes may still be hidden
-	container = document.getElementById( 'punchcard-chart' ).closest( '.tab-content' );
-	style = window.getComputedStyle( container );
-	w = Math.max(
-		600,
-		container.clientWidth - parseFloat( style.paddingLeft ) - parseFloat( style.paddingRight )
-	);
+	w = window.charts.fit( 'punchcard-chart', 600 );
 	h = 450;
 	pad = 30;
 	leftPad = 110;
