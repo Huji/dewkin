@@ -62,14 +62,10 @@ Localizer.prototype.loadMessages = function ( messages ) {
  */
 Localizer.prototype.harvestMonthsAndWeekdays = function () {
 	var self = this;
-	self.months = Localizer.months.map( function ( el ) {
-		return self.messages[ el ];
-	} );
-	self.weekdays = Localizer.weekdays.map( function ( el ) {
-		return self.messages[ el ];
-	} );
-	self.weekdaysShort = Localizer.weekdaysShort.map( function ( el ) {
-		return self.messages[ el ];
+	[ 'months', 'weekdays', 'weekdaysShort' ].forEach( function ( key ) {
+		self[ key ] = Localizer[ key ].map( function ( el ) {
+			return self.messages[ el ];
+		} );
 	} );
 };
 
@@ -167,15 +163,17 @@ Localizer.prototype.parseMsg = function ( msg ) {
 };
 
 /**
- * Get an array joined with natural separators.
+ * Join items as a localized list, e.g. "A, B and C".
  *
- * @param {Array} array
+ * @private
+ * @param {string[]} array Items
+ * @param {Function} msg Gets a message by key, e.g. #i18n or #i18nHtml
  * @return {string}
  */
-Localizer.prototype.listToText = function ( array ) {
-	var comma = this.i18n( 'comma-separator' ),
-		sep = this.i18n( 'word-separator' ),
-		and = this.i18n( 'and' );
+Localizer.prototype.joinList = function ( array, msg ) {
+	var comma = msg( 'comma-separator' ),
+		sep = msg( 'word-separator' ),
+		and = msg( 'and' );
 	switch ( array.length ) {
 		case 0: return '';
 		case 1: return array[ 0 ];
@@ -183,6 +181,16 @@ Localizer.prototype.listToText = function ( array ) {
 		default: return array.slice( 0, -1 ).join( comma ) + comma +
 			and + sep + array[ array.length - 1 ];
 	}
+};
+
+/**
+ * Get an array joined with natural separators.
+ *
+ * @param {Array} array
+ * @return {string}
+ */
+Localizer.prototype.listToText = function ( array ) {
+	return this.joinList( array, this.i18n.bind( this ) );
 };
 
 /**
@@ -248,16 +256,7 @@ Localizer.prototype.i18nHtml = function ( msg ) {
  * @return {string} HTML
  */
 Localizer.prototype.listToHtml = function ( array ) {
-	var comma = this.i18nHtml( 'comma-separator' ),
-		sep = this.i18nHtml( 'word-separator' ),
-		and = this.i18nHtml( 'and' );
-	switch ( array.length ) {
-		case 0: return '';
-		case 1: return array[ 0 ];
-		case 2: return array.join( sep + and + sep );
-		default: return array.slice( 0, -1 ).join( comma ) + comma +
-			and + sep + array[ array.length - 1 ];
-	}
+	return this.joinList( array, this.i18nHtml.bind( this ) );
 };
 
 /**

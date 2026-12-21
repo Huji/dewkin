@@ -43,6 +43,21 @@ window.charts = {
 	},
 
 	/**
+	 * Get the width available to a chart: that of the (visible) tab container, as its own
+	 * pane may still be hidden.
+	 *
+	 * @param {string} id Id of the chart's element
+	 * @param {number} min Smallest width
+	 * @return {number}
+	 */
+	fit: function ( id, min ) {
+		var container = document.getElementById( id ).closest( '.tab-content' ),
+			style = window.getComputedStyle( container ),
+			padding = parseFloat( style.paddingLeft ) + parseFloat( style.paddingRight );
+		return Math.max( min, container.clientWidth - padding );
+	},
+
+	/**
 	 * Stack the values of a stacked bar chart.
 	 *
 	 * @param {number[][]} rows One array of values per bar (e.g. edits per namespace of a month)
