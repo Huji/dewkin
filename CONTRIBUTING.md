@@ -53,6 +53,8 @@ Interface messages live in `i18n/<language code>.json`.
 
 * Add new messages to `en.json` and document them in `qqq.json` (the check
   fails if a message is undocumented or unused).
+* Only English (and the `qqq` documentation) is shipped for now, since the tool is used
+  almost only in English; other languages fall back to it.
 * To translate, copy `en.json` to a new `i18n/<language code>.json` (only the
   base language code, e.g. `fa`, not `fa-IR`) and translate the values. Missing
   messages fall back to English.
