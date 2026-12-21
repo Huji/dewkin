@@ -34,6 +34,7 @@ var dk = window.dewkin,
 	groupByNamespace = dk.groupByNamespace,
 	groupByMonthAndNamespace = dk.groupByMonthAndNamespace,
 	topEdited = dk.topEdited,
+	filterByDateRange = dk.filterByDateRange,
 	topCounts = dk.topCounts,
 	toPunchcard = dk.toPunchcard,
 	longestStreak = dk.longestStreak;
@@ -667,6 +668,59 @@ Inspector.prototype.showTags = function () {
 };
 
 /**
+ * Draw the punchcard, with a date range to shorten the period it covers.
+ *
+ * @private
+ */
+Inspector.prototype.showPunchcard = function () {
+	var self = this,
+		$from = $( '#punchcard-from' ),
+		$to = $( '#punchcard-to' ),
+		first = this.contribs[ 0 ].timestamp.slice( 0, 10 ),
+		last = this.contribs[ this.contribs.length - 1 ].timestamp.slice( 0, 10 ),
+		chart = window.charts.punchcard(
+			toPunchcard( this.contribs ),
+			this.localizer.weekdays,
+			function ( n ) {
+				return self.i18n( 'nedits bold', n );
+			}
+		),
+		/**
+		 * Keep the range inside the period of the edits, and its ends in order.
+		 *
+		 * @param {JQuery} $changed The input that has just been changed
+		 */
+		refresh = function ( $changed ) {
+			var edits;
+			if ( !$from.val() || $from.val() < first ) {
+				$from.val( first );
+			}
+			if ( !$to.val() || $to.val() > last ) {
+				$to.val( last );
+			}
+			if ( $from.val() > $to.val() ) {
+				( $changed.is( $from ) ? $to : $from ).val( $changed.val() );
+			}
+			edits = filterByDateRange( self.contribs, $from.val(), $to.val() );
+			chart.update( toPunchcard( edits ) );
+		};
+	$from.add( $to ).attr( { min: first, max: last } ).on( 'change', function () {
+		refresh( $( this ) );
+	} );
+	$( '#punchcard-reset' ).on( 'click', function () {
+		$from.val( first );
+		$to.val( last );
+		refresh( $from );
+	} );
+	$( '#punchcard-range' ).on( 'submit', function ( event ) {
+		event.preventDefault();
+	} );
+	$from.val( first );
+	$to.val( last );
+	refresh( $from );
+};
+
+/**
  * Get information about the use of edit summary by the inspected user.
  *
  * @private
@@ -749,14 +803,7 @@ Inspector.prototype.realStart = function () {
 					/* Tags table */
 					self.showTags();
 
-					/* GitHub-like Punchcard */
-					window.charts.punchcard(
-						toPunchcard( self.contribs ),
-						self.localizer.weekdays,
-						function ( n ) {
-							return self.i18n( 'nedits bold', n );
-						}
-					);
+					self.showPunchcard();
 					self.registerMapTab();
 					self.generateMonthsChart();
 					self.dataGetter.uploads().fail( fail ).done( function ( uploads ) {

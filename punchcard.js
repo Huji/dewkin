@@ -26,11 +26,12 @@
  * @param {string[]} weekdays From Sunday to Saturday
  * @param {Function} nedits Called with the number of edits represented by a circle,
  *  returns HTML for its tip
+ * @return {{update: Function}} To show other data later
  */
 window.charts.punchcard = function ( data, weekdays, nedits ) {
 	'use strict';
 
-	var w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, maxR, r, hour;
+	var w, h, pad, leftPad, svg, x, y, xAxis, yAxis, tip, r, hour, draw, shown;
 
 	w = window.charts.fit( 'punchcard-chart', 600 );
 	h = 450;
@@ -79,28 +80,29 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 		.attr( 'transform', 'translate(' + ( leftPad - pad ) + ', 0)' )
 		.call( yAxis );
 
-	maxR = d3.max( data, function ( d ) {
-		return d[ 2 ];
-	} );
+	r = d3.scaleSqrt().range( [ 0, 18 ] );
 
-	r = d3.scaleSqrt()
-		.domain( [ 0, maxR ] )
-		.range( [ 0, 18 ] );
-
-	$( 'li>a[href="#punchcard"]' ).on( 'shown.bs.tab', function () {
+	/**
+	 * Draw the circles for the current data, sized relative to its busiest hour.
+	 */
+	draw = function () {
+		r.domain( [ 0, d3.max( data, function ( d ) {
+			return d[ 2 ];
+		} ) ] );
 		svg.selectAll( 'circle' )
 			.data( data )
-			.enter()
-			.append( 'circle' )
-			.attr( 'cx', function ( d ) {
-				return x( d[ 1 ] );
+			.join( function ( enter ) {
+				return enter.append( 'circle' )
+					.attr( 'cx', function ( d ) {
+						return x( d[ 1 ] );
+					} )
+					.attr( 'cy', function ( d ) {
+						return y( d[ 0 ] );
+					} )
+					.attr( 'r', 0 )
+					.on( 'mouseover', tip.show )
+					.on( 'mouseout', tip.hide );
 			} )
-			.attr( 'cy', function ( d ) {
-				return y( d[ 0 ] );
-			} )
-			.attr( 'r', 0 )
-			.on( 'mouseover', tip.show )
-			.on( 'mouseout', tip.hide )
 			.transition()
 			.duration( 250 )
 			.attr( 'r', function ( d ) {
@@ -110,5 +112,25 @@ window.charts.punchcard = function ( data, weekdays, nedits ) {
 			return weekdays[ d[ 0 ] ] + ' ' + hour( d[ 1 ] ) + ': ' +
 				d3.select( document.createElement( 'div' ) ).html( nedits( d[ 2 ] ) ).text();
 		}, tip.show, tip.hide );
+	};
+
+	// The pane is hidden, and so has no size to draw in, until its tab is shown for the first time
+	$( 'li>a[href="#punchcard"]' ).one( 'shown.bs.tab', function () {
+		shown = true;
+		draw();
 	} );
+
+	return {
+		/**
+		 * Show other data, e.g. for a shorter period.
+		 *
+		 * @param {number[][]} newData Arrays in the form [day 0-6, hour 0-23, number of edits]
+		 */
+		update: function ( newData ) {
+			data = newData;
+			if ( shown ) {
+				draw();
+			}
+		}
+	};
 };
