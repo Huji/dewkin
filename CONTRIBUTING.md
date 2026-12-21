@@ -40,6 +40,10 @@ DEWKIN is a static page: there is no build step.
   (`tools-static.wmflabs.org`). It is the preferred, privacy-compliant way to
   load JavaScript libraries on Toolforge. Do not vendor libraries or use other
   CDNs; only use versions available on the mirror.
+  A weekly GitHub Actions workflow (`.github/workflows/cdn-libraries.yml`, using
+  `test/cdn-check.js`) compares the versions in `index.html` with the latest npm releases, and
+  opens or updates a single issue when a library is behind (and whether the mirror already has
+  the newer version). Dependabot cannot see these URLs.
 * Use jQuery `Deferred`s and `Promise`s instead of callbacks.
 * Work with dates in UTC, e.g. use `Date#getUTCDate()` instead of
   `Date#getDate()`, and the UTC variants of date formatters in D3. Mixtures of
