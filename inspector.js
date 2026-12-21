@@ -34,6 +34,9 @@ var dk = window.dewkin,
 	groupByNamespace = dk.groupByNamespace,
 	groupByMonthAndNamespace = dk.groupByMonthAndNamespace,
 	topEdited = dk.topEdited,
+	filterByDateRange = dk.filterByDateRange,
+	guessTimezone = dk.guessTimezone,
+	timezoneRegions = dk.timezoneRegions,
 	toPunchcard = dk.toPunchcard,
 	longestStreak = dk.longestStreak;
 
@@ -666,6 +669,86 @@ Inspector.prototype.showTags = function () {
 };
 
 /**
+ * Show a message about the time zone the user probably lives in.
+ *
+ * @private
+ * @param {{offset: number}|{reason: string}} guess Result of guessTimezone
+ */
+Inspector.prototype.showTimezoneGuess = function ( guess ) {
+	var region = guess.reason ? null : timezoneRegions[ guess.offset ],
+		$box = $( '#tz-guess' ).empty();
+	if ( !region ) {
+		$box.text( this.i18n( guess.reason === 'few' ? 'tz few' : 'tz unclear' ) );
+		return;
+	}
+	$box.append(
+		$( '<p>' ).addClass( 'mb-1' ).text( this.i18n(
+			'tz guess',
+			this.i18n( region[ 0 ] ),
+			region[ 1 ].map( this.localizer.countryName.bind( this.localizer ) )
+				.join( this.i18n( 'comma-separator' ) ),
+			'UTC' + ( guess.offset < 0 ? '-' : '+' ) + Math.abs( guess.offset )
+		) ),
+		$( '<small>' ).addClass( 'text-body-secondary' ).text( this.i18n( 'tz basis' ) )
+	);
+};
+
+/**
+ * Draw the punchcard, with a date range to shorten the period it covers, and guess the time
+ * zone from the edits in that period.
+ *
+ * @private
+ */
+Inspector.prototype.showPunchcard = function () {
+	var self = this,
+		$from = $( '#punchcard-from' ),
+		$to = $( '#punchcard-to' ),
+		first = this.contribs[ 0 ].timestamp.slice( 0, 10 ),
+		last = this.contribs[ this.contribs.length - 1 ].timestamp.slice( 0, 10 ),
+		chart = window.charts.punchcard(
+			toPunchcard( this.contribs ),
+			this.localizer.weekdays,
+			function ( n ) {
+				return self.i18n( 'nedits bold', n );
+			}
+		),
+		/**
+		 * Keep the range inside the period of the edits, and its ends in order.
+		 *
+		 * @param {JQuery} $changed The input that has just been changed
+		 */
+		refresh = function ( $changed ) {
+			var edits;
+			if ( !$from.val() || $from.val() < first ) {
+				$from.val( first );
+			}
+			if ( !$to.val() || $to.val() > last ) {
+				$to.val( last );
+			}
+			if ( $from.val() > $to.val() ) {
+				( $changed.is( $from ) ? $to : $from ).val( $changed.val() );
+			}
+			edits = filterByDateRange( self.contribs, $from.val(), $to.val() );
+			chart.update( toPunchcard( edits ) );
+			self.showTimezoneGuess( guessTimezone( edits ) );
+		};
+	$from.add( $to ).attr( { min: first, max: last } ).on( 'change', function () {
+		refresh( $( this ) );
+	} );
+	$( '#punchcard-reset' ).on( 'click', function () {
+		$from.val( first );
+		$to.val( last );
+		refresh( $from );
+	} );
+	$( '#punchcard-range' ).on( 'submit', function ( event ) {
+		event.preventDefault();
+	} );
+	$from.val( first );
+	$to.val( last );
+	refresh( $from );
+};
+
+/**
  * Get information about the use of edit summary by the inspected user.
  *
  * @private
@@ -747,14 +830,7 @@ Inspector.prototype.realStart = function () {
 					/* Tags table */
 					self.showTags();
 
-					/* GitHub-like Punchcard */
-					window.charts.punchcard(
-						toPunchcard( self.contribs ),
-						self.localizer.weekdays,
-						function ( n ) {
-							return self.i18n( 'nedits bold', n );
-						}
-					);
+					self.showPunchcard();
 					self.registerMapTab();
 					self.generateMonthsChart();
 					self.dataGetter.uploads().fail( fail ).done( function ( uploads ) {

@@ -146,6 +146,22 @@ function filterByNamespace( array, ns ) {
 }
 
 /**
+ * Keep the items made within a range of days, both ends included.
+ *
+ * @template {{timestamp: string}} T
+ * @param {T[]} array Array of items with an ISO 8601 timestamp (UTC)
+ * @param {string} from First day, as yyyy-mm-dd
+ * @param {string} to Last day, as yyyy-mm-dd
+ * @return {T[]} Filtered array
+ */
+function filterByDateRange( array, from, to ) {
+	return array.filter( function ( e ) {
+		var day = e.timestamp.slice( 0, 10 );
+		return day >= from && day <= to;
+	} );
+}
+
+/**
  * Group items by namespace number.
  *
  * @template {{ns: number}} T
@@ -288,6 +304,7 @@ dk.groupByMonth = groupByMonth;
 dk.groupByProgrammingLanguage = groupByProgrammingLanguage;
 dk.filterByEditSummary = filterByEditSummary;
 dk.filterByNamespace = filterByNamespace;
+dk.filterByDateRange = filterByDateRange;
 dk.groupByNamespace = groupByNamespace;
 dk.groupByMonthAndNamespace = groupByMonthAndNamespace;
 dk.topEdited = topEdited;

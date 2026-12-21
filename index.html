@@ -51,6 +51,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 <script type="text/javascript" src="util.js"></script>
 <script type="text/javascript" src="stats.js"></script>
+<script type="text/javascript" src="timezone.js"></script>
 <script type="text/javascript" src="api.js"></script>
 <script type="text/javascript" src="localizer.js"></script>
 <script type="text/javascript" src="charts.js"></script>
@@ -143,6 +144,20 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 	<div class="tab-pane" id="rights">
 	</div>
 	<div class="tab-pane" id="punchcard">
+		<form id="punchcard-range" class="row g-2 align-items-end mb-3">
+			<div class="col-auto">
+				<label for="punchcard-from" class="form-label small mb-1" data-msg="range from"></label>
+				<input type="date" id="punchcard-from" class="form-control form-control-sm">
+			</div>
+			<div class="col-auto">
+				<label for="punchcard-to" class="form-label small mb-1" data-msg="range to"></label>
+				<input type="date" id="punchcard-to" class="form-control form-control-sm">
+			</div>
+			<div class="col-auto">
+				<button type="button" id="punchcard-reset" class="btn btn-outline-secondary btn-sm" data-msg="range reset"></button>
+			</div>
+		</form>
+		<div id="tz-guess" class="alert alert-secondary" role="status"></div>
 		<div id="punchcard-chart" class="chart"></div>
 	</div>
 	<div class="tab-pane" id="map">

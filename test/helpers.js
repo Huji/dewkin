@@ -77,6 +77,7 @@ global.$ = makeJQueryStub();
  */
 require( '../util.js' );
 require( '../stats.js' );
+require( '../timezone.js' );
 require( '../api.js' );
 require( '../localizer.js' );
 require( '../charts.js' );

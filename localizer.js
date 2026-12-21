@@ -163,6 +163,20 @@ Localizer.prototype.parseMsg = function ( msg ) {
 };
 
 /**
+ * Get the name of a country in the language of the interface.
+ *
+ * @param {string} code ISO 3166 country code
+ * @return {string} The name, or the code if the language is not supported
+ */
+Localizer.prototype.countryName = function ( code ) {
+	try {
+		return new Intl.DisplayNames( this.language, { type: 'region' } ).of( code );
+	} catch ( e ) {
+		return code;
+	}
+};
+
+/**
  * Join items as a localized list, e.g. "A, B and C".
  *
  * @private
