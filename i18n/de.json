@@ -21,8 +21,6 @@
 	"no log entries": "Keine Log-Einträge gefunden.",
 	"tags": "Markierungen",
 	"tags desc": "Die folgende Tabelle zeigt Bearbeitungsmarkierungen nach Anzahl der betroffenen Bearbeitungen. Jede Bearbeitung kann beliebig viele Markierungen haben.",
-	"code": "Code",
-	"code desc": "Dieser Bereich zeigt Informationen zu Programmiersprachen in denen der Benutzer beigetragen hat.",
 	"punchcard": "Lochkarte",
 	"nedits bold": "<strong>$1</strong> {{PLURAL:$1|Änderung|Änderungen}}",
 	"map": "Karte",
@@ -42,7 +40,7 @@
 	"edits": "Bearbeitungen",
 	"live edits": "Aktive Bearbeitungen",
 	"deleted edits": "Gelöschte Bearbeitungen",
-	"total edits": "Bearbeitungen insgesamt (einschließlich gelöschter)",
+	"total edits": "Bearbeitungen insgesamt",
 	"blocked": "Derzeit von $1 gesperrt, Sperre läuft ab: $2, Begründung: „$3“",
 	"became": "wurde $1",
 	"removed": "verlor $1",
@@ -51,5 +49,7 @@
 	"group account": "Konto",
 	"group contributions": "Beiträge",
 	"group activity": "Aktivität",
-	"ns chart hint": "Klicke auf ein Stück, um die am häufigsten bearbeiteten Seiten dieses Namensraums aufzulisten."
+	"ns chart hint": "Klicke auf ein Stück, um die am häufigsten bearbeiteten Seiten dieses Namensraums aufzulisten.",
+	"js edits": "Bearbeitungen an JS-Dateien",
+	"css edits": "Bearbeitungen an CSS-Dateien"
 }

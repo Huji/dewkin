@@ -215,7 +215,9 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		assert.match( text, /Longest streak/ );
 		assert.match( text, /Live edits\s+30/ );
 		assert.match( text, /Deleted edits\s+10/ );
-		assert.match( text, /Total edits \(including deleted\)\s+40/ );
+		assert.match( text, /Total edits\s+40/ );
+		assert.match( text, /JS file edits\s+6/ );
+		assert.match( text, /CSS file edits\s+0/ );
 		assert.doesNotMatch( text, /Executed in/ );
 		assert.deepEqual( await page.locator( '#general .card-header' ).allInnerTexts(), [ 'Account', 'Contributions', 'Activity' ] );
 		assert.match( await page.locator( '#overview' ).innerText(), /Click a slice to list the most edited pages/ );
@@ -227,7 +229,6 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		assert.ok( text.some( function ( label ) {
 			return label.indexOf( '\u2068بحث\u2069' ) === 0;
 		} ), 'isolated local name in the legend: ' + text.join( ' | ' ) );
-		assert.ok( await page.locator( '#code-chart svg path' ).count() > 0, 'code chart' );
 		assert.ok( await page.locator( '#month-chart svg rect.bar' ).count() > 0, 'month chart' );
 		await page.click( 'a[href="#punchcard"]' );
 		await page.waitForFunction( function () {

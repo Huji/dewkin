@@ -21,8 +21,6 @@
 	"no log entries": "Message shown when the 'Rights' tab is empty",
 	"tags": "Title of the 'Tags' tab",
 	"tags desc": "Description of the 'Tags' tab",
-	"code": "Title of the 'Code' tab",
-	"code desc": "Description of the 'Code' tab",
 	"punchcard": "Title of the 'Punchcard' tab",
 	"nedits bold": "Tooltip for circles in the punchcard representing the number of edits ($1) by the inspected user",
 	"map": "Title of the 'Map' tab",
@@ -51,5 +49,7 @@
 	"group account": "Heading of the group with the registration date of the inspected user",
 	"group contributions": "Heading of the group with the numbers of edits and uploads of the inspected user",
 	"group activity": "Heading of the group with the first and latest edit and the longest streak",
-	"ns chart hint": "Hint below the pie chart of edits by namespace"
+	"ns chart hint": "Hint below the pie chart of edits by namespace",
+	"js edits": "Label of the number of the user's edits to JavaScript files (pages ending in .js in the User and MediaWiki namespaces)",
+	"css edits": "Label of the number of the user's edits to CSS files (pages ending in .css in the User and MediaWiki namespaces)"
 }

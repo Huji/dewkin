@@ -21,8 +21,6 @@
 	"no log entries": "Aucune entrée de journal trouvée.",
 	"tags": "Balises",
 	"tags desc": "Le tableau suivant présente les balises de modification par nombre de modifications affectées. Chaque modification peut avoir un nombre entier de balises.",
-	"code": "Code",
-	"code desc": "Cet onglet affiche des informations sur les langages de programmation dans lesquels l'utilisateur a contribué.",
 	"punchcard": "Carte perforée",
 	"nedits bold": "<strong>$1</strong> {{PLURAL:$1|édition|éditions}}",
 	"map": "Carte géographique",
@@ -42,7 +40,7 @@
 	"edits": "Modifications",
 	"live edits": "Modifications actives",
 	"deleted edits": "Modifications supprimées",
-	"total edits": "Total des modifications (y compris supprimées)",
+	"total edits": "Total des modifications",
 	"blocked": "Actuellement bloqué par $1, avec une expiration le $2, pour le motif « $3 »",
 	"became": "est devenu $1",
 	"removed": "a perdu $1",
@@ -51,5 +49,7 @@
 	"group account": "Compte",
 	"group contributions": "Contributions",
 	"group activity": "Activité",
-	"ns chart hint": "Cliquez sur une part pour lister les pages les plus modifiées de cet espace de noms."
+	"ns chart hint": "Cliquez sur une part pour lister les pages les plus modifiées de cet espace de noms.",
+	"js edits": "Modifications de fichiers JS",
+	"css edits": "Modifications de fichiers CSS"
 }

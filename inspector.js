@@ -335,33 +335,6 @@ Inspector.prototype.generateNamespacesChart = function () {
 };
 
 /**
- * Generate the pie chart of edits by programming language.
- *
- * @private
- */
-Inspector.prototype.generateProgrammingLanguagesChart = function () {
-	var langs, sortedLangExts, codeChartData,
-		self = this;
-
-	langs = groupByProgrammingLanguage( self.contribs );
-	sortedLangExts = Object.keys( langs ).sort( function ( a, b ) {
-		return langs[ b ].length - langs[ a ].length;
-	} );
-	codeChartData = sortedLangExts.map( function ( ext ) {
-		var langName = util.programmingLanguages[ ext ][ 0 ];
-		return {
-			id: ext,
-			name: langName,
-			value: langs[ ext ].length,
-			label: langName + self.i18n( 'colon-separator' ) +
-				self.localizer.percent( langs[ ext ].length, self.contribs.length ),
-			color: '#' + util.programmingLanguages[ ext ][ 1 ]
-		};
-	} );
-	window.charts.pie( '#code-chart', 20, 20, 520, 400, 150, codeChartData );
-};
-
-/**
  * For performance and technical reasons, the map is generated on demand.
  *
  * @private
@@ -477,6 +450,7 @@ Inspector.prototype.showGeneral = function () {
 		first = this.contribs[ 0 ],
 		last = this.contribs[ this.contribs.length - 1 ],
 		streak = longestStreak( this.contribs ),
+		langs = groupByProgrammingLanguage( this.contribs ),
 		html = '',
 		/**
 		 * Get a link to an address of the inspected wiki.
@@ -503,20 +477,27 @@ Inspector.prototype.showGeneral = function () {
 				);
 		},
 		/**
-		 * Add a titled group of label and value pairs; empty ones are left out.
+		 * Add a titled card with columns of label and value pairs; empty ones are left out.
 		 *
 		 * @param {string} heading Message key
-		 * @param {string[][]} rows Pairs of label and value HTML; a missing value skips the row
+		 * @param {string[][][]} columns For each column, pairs of label and value HTML; a
+		 *  missing value skips the pair
+		 * @param {number} split Width, in twelfths of a column, of the labels
 		 */
-		group = function ( heading, rows ) {
-			rows = rows.filter( function ( row ) {
-				return row[ 1 ] !== undefined;
-			} );
-			if ( rows.length ) {
+		group = function ( heading, columns, split ) {
+			var cols = columns.map( function ( rows ) {
+				rows = rows.filter( function ( row ) {
+					return row[ 1 ] !== undefined;
+				} );
+				return rows.length ? '<div class="col-sm-' + 12 / columns.length + '"><dl class="row mb-0">' +
+					rows.map( function ( row ) {
+						return '<dt class="col-sm-' + split + ' fw-normal">' + row[ 0 ] + '</dt>' +
+							'<dd class="col-sm-' + ( 12 - split ) + ' mb-1">' + row[ 1 ] + '</dd>';
+					} ).join( '' ) + '</dl></div>' : '';
+			} ).join( '' );
+			if ( cols ) {
 				html += '<div class="card mb-3"><div class="card-header fw-semibold">' + self.i18nHtml( heading ) +
-					'</div><dl class="card-body row mb-0 py-2">' + rows.map( function ( row ) {
-					return '<dt class="col-sm-5 fw-normal">' + row[ 0 ] + '</dt><dd class="col-sm-7 mb-1">' + row[ 1 ] + '</dd>';
-				} ).join( '' ) + '</dl></div>';
+					'</div><div class="card-body row py-2">' + cols + '</div></div>';
 			}
 		},
 		/**
@@ -536,13 +517,13 @@ Inspector.prototype.showGeneral = function () {
 			'<i>' + util.escapeHtml( info.blockreason ) + '</i>'
 		) + '</div>';
 	}
-	group( 'group account', [
+	group( 'group account', [ [
 		[
 			link( 'Special:Log/newusers?user=' + encodeURIComponent( this.user ), 'registration date' ),
 			info.registration ? when( info.registration, 4 ) : undefined
 		]
-	] );
-	group( 'group contributions', [
+	] ], 5 );
+	group( 'group contributions', [ [
 		[ this.i18nHtml( 'live edits' ), count( this.contribs.length ) ],
 		[
 			this.i18nHtml( 'deleted edits' ),
@@ -553,13 +534,16 @@ Inspector.prototype.showGeneral = function () {
 		[
 			this.i18nHtml( 'total edits' ),
 			info.editcount === undefined ? undefined : '<strong>' + count( info.editcount ) + '</strong>'
-		],
+		]
+	], [
 		[
 			link( 'Special:Log/upload?user=' + encodeURIComponent( this.user ), 'uploads link' ),
 			count( this.uploads.length )
-		]
-	] );
-	group( 'group activity', [
+		],
+		[ this.i18nHtml( 'js edits' ), count( ( langs.js || [] ).length ) ],
+		[ this.i18nHtml( 'css edits' ), count( ( langs.css || [] ).length ) ]
+	] ], 8 );
+	group( 'group activity', [ [
 		[ link( '?diff=' + parseInt( first.revid ), 'first edit' ), when( first.timestamp, 4 ) ],
 		[ link( '?diff=' + parseInt( last.revid ), 'most recent edit' ), when( last.timestamp, 5 ) ],
 		[
@@ -570,7 +554,7 @@ Inspector.prototype.showGeneral = function () {
 					this.i18nHtml( 'parentheses', this.i18nHtml( 'days', ( streak[ 1 ] - streak[ 0 ] ) / 86400000 + 1 ) ) :
 				undefined
 		]
-	] );
+	] ], 5 );
 	this.$general.append( html );
 };
 
@@ -762,9 +746,6 @@ Inspector.prototype.realStart = function () {
 
 					/* Tags table */
 					self.showTags();
-
-					/* Programming languages chart */
-					self.generateProgrammingLanguagesChart();
 
 					/* GitHub-like Punchcard */
 					window.charts.punchcard(
