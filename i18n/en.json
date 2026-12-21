@@ -21,8 +21,6 @@
 	"no log entries": "No log entries found.",
 	"tags": "Tags",
 	"tags desc": "The following table shows edit tags by number of affected edits. Each edit may have any integer number of tags.",
-	"code": "Code",
-	"code desc": "This tab shows information about the programming languages in which the user has contributed.",
 	"punchcard": "Punch card",
 	"nedits bold": "<strong>$1</strong> {{PLURAL:$1|edit|edits}}",
 	"map": "Map",
@@ -42,7 +40,7 @@
 	"edits": "Edits",
 	"live edits": "Live edits",
 	"deleted edits": "Deleted edits",
-	"total edits": "Total edits (including deleted)",
+	"total edits": "Total edits",
 	"blocked": "Currently blocked by $1 with an expiry time of $2 because \"$3\"",
 	"became": "became $1",
 	"removed": "removed $1",
@@ -51,5 +49,7 @@
 	"group account": "Account",
 	"group contributions": "Contributions",
 	"group activity": "Activity",
-	"ns chart hint": "Click a slice to list the most edited pages in that namespace."
+	"ns chart hint": "Click a slice to list the most edited pages in that namespace.",
+	"js edits": "JS file edits",
+	"css edits": "CSS file edits"
 }

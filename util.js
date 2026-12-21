@@ -173,12 +173,6 @@ var util = {
 	 * Map of programming language codes to names and colors,
 	 * inspired by https://github.com/github/linguist/blob/master/lib/linguist/languages.yml
 	 */
-	programmingLanguages: {
-		css: [ 'CSS', '563d7c' ],
-		js:  [ 'JavaScript', 'f1e05a' ],
-		lua: [ 'Lua', '000080' ],
-		py:  [ 'Python', '3572A5' ]
-	},
 
 	/**
 	 * Array of colors for map markers,

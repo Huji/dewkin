@@ -21,8 +21,6 @@
 	"no log entries": "Nessuna entrata di registro trovata.",
 	"tags": "Etichette",
 	"tags desc": "La seguente tabella mostra le etichette di modifica per numero di modifiche interessate. Ciascuna modifica può avere qualsiasi numero intero di etichette.",
-	"code": "Codice",
-	"code desc": "Questa scheda mostra informazioni circa i linguaggi di programmazione in cui l'utente ha contribuito.",
 	"punchcard": "Punch card",
 	"nedits bold": "<strong>$1</strong> {{PLURAL:$1|modifica|modifiche}}",
 	"map": "Mappa",
@@ -42,7 +40,7 @@
 	"edits": "Modifiche",
 	"live edits": "Modifiche attive",
 	"deleted edits": "Modifiche cancellate",
-	"total edits": "Modifiche totali (incluse quelle cancellate)",
+	"total edits": "Modifiche totali",
 	"blocked": "Attualmente bloccato da $1 con scadenza $2 per il motivo «$3»",
 	"became": "è diventato $1",
 	"removed": "ha perso $1",
@@ -51,5 +49,7 @@
 	"group account": "Account",
 	"group contributions": "Contributi",
 	"group activity": "Attività",
-	"ns chart hint": "Fai clic su una fetta per elencare le pagine più modificate in quel namespace."
+	"ns chart hint": "Fai clic su una fetta per elencare le pagine più modificate in quel namespace.",
+	"js edits": "Modifiche a file JS",
+	"css edits": "Modifiche a file CSS"
 }

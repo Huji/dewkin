@@ -21,8 +21,6 @@
 	"no log entries": "Geen logs gevonden.",
 	"tags": "Labels",
 	"tags desc": "De volgende tabel toont bewerkingslabels, gesorteerd op het aantal betrokken bewerkingen. Elke bewerking kan een willekeurig aantal labels hebben.",
-	"code": "Code",
-	"code desc": "Deze tab laat informatie zien over de programmeertalen waarin de gebruiker heeft bijgedragen.",
 	"punchcard": "Punch card",
 	"nedits bold": "<strong>$1</strong> {{PLURAL:$1|bewerking|bewerkingen}}",
 	"map": "Kaart",
@@ -42,7 +40,7 @@
 	"edits": "Bewerkingen",
 	"live edits": "Actieve bewerkingen",
 	"deleted edits": "Verwijderde bewerkingen",
-	"total edits": "Totaal aantal bewerkingen (inclusief verwijderde)",
+	"total edits": "Totaal aantal bewerkingen",
 	"blocked": "Momenteel geblokkeerd door $1 tot $2 met als reden „$3”",
 	"became": "werd $1",
 	"removed": "verloor $1",
@@ -51,5 +49,7 @@
 	"group account": "Account",
 	"group contributions": "Bijdragen",
 	"group activity": "Activiteit",
-	"ns chart hint": "Klik op een deel om de meest bewerkte pagina’s in die naamruimte te tonen."
+	"ns chart hint": "Klik op een deel om de meest bewerkte pagina’s in die naamruimte te tonen.",
+	"js edits": "Bewerkingen van JS-bestanden",
+	"css edits": "Bewerkingen van CSS-bestanden"
 }
