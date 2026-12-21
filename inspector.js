@@ -370,8 +370,11 @@ Inspector.prototype.registerMapTab = function () {
 					.range( [ 0, 20 ] );
 				map = L.map( 'map-container' ).setView( [ 0, 0 ], 2 );
 				new L.TileLayer(
-					'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+					'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 					{
+						// OpenStreetMap's tile usage policy requires the Referer header, so make sure
+						// the page's origin is sent whatever policy the server asks for
+						referrerPolicy: 'strict-origin-when-cross-origin',
 						minZoom: 2,
 						maxZoom: 18,
 						attribution: 'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
