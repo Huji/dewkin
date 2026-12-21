@@ -252,6 +252,7 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		await page.waitForSelector( '#ns-chart .arc path' );
 		await page.locator( '#ns-chart .arc path' ).first().dispatchEvent( 'click' );
 		await page.waitForSelector( '#top-edited li a' );
+		assert.equal( await page.locator( '#ns-chart .leg text[font-weight="bold"]' ).count(), 1 );
 		assert.match( await page.locator( '#top-edited a' ).first().getAttribute( 'href' ), /\/wiki\/Alpha|\/wiki\/Beta%3F/ );
 		assert.deepEqual( opened.problems, [] );
 		await page.context().close();

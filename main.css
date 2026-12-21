@@ -125,15 +125,14 @@ h1 abbr {
 	overflow-x: auto;
 }
 #ns-chart svg {
+	display: block;
+	margin: 0 auto;
 	max-width: 100%;
 	height: auto;
 }
 #results a:not( .nav-link ):not( :hover ),
 #subject a:not( :hover ) {
 	text-decoration: none;
-}
-#ns-box {
-	max-width: 100%;
 }
 #top-edited,
 #edit-summary {

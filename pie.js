@@ -34,7 +34,7 @@
 window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 	'use strict';
 
-	var arc, arcOver, pie, svg, chart, legend, u, g, paths, over, out;
+	var arc, arcOver, pie, svg, chart, legend, u, g, paths, over, out, bold, hovered;
 
 	arc = d3.arc()
 		.outerRadius( radius )
@@ -95,6 +95,19 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 			.attr( 'class', 'arc' );
 
 	/**
+	 * Bold the legend entries of the hovered slice and of the selected one.
+	 */
+	bold = function () {
+		var selected = g.selectAll( 'path' ).filter( '.selected' ).data();
+
+		u.select( 'text' ).attr( 'font-weight', function ( d ) {
+			return d.data.id === hovered || selected.some( function ( s ) {
+				return s.data.id === d.data.id;
+			} ) ? 'bold' : null;
+		} );
+	};
+
+	/**
 	 * Highlight a slice and its legend entry.
 	 *
 	 * @param {Event} event
@@ -109,8 +122,8 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 			.interrupt()
 			.attr( 'd', arcOver );
 
-		leg.selectAll( 'text' )
-			.attr( 'font-weight', 'bold' );
+		hovered = d.data.id;
+		bold();
 
 		leg.selectAll( 'circle' )
 			.interrupt()
@@ -136,8 +149,8 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 				.attr( 'd', arc );
 		}
 
-		leg.selectAll( 'text' )
-			.attr( 'font-weight', null );
+		hovered = null;
+		bold();
 
 		leg.selectAll( 'circle' )
 			.interrupt()
@@ -164,7 +177,8 @@ window.charts.pie = function ( selector, x, y, width, height, radius, data ) {
 		arcOver: arcOver,
 		svg: svg,
 		g: g,
-		paths: paths
+		paths: paths,
+		bold: bold
 	};
 
 };

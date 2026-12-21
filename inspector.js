@@ -281,9 +281,7 @@ Inspector.prototype.generateNamespacesChart = function () {
 			color: util.colorFromNamespace( ns )
 		};
 	} );
-	// The legend needs a row per namespace; the box below the chart has the width of the chart
 	width = 480;
-	$( '#ns-box' ).css( 'width', width );
 	nsChart = window.charts.pie(
 		'#ns-chart', 12, 12, width, Math.max( 240, nsChartData.length * 20 + 20 ), 110, nsChartData
 	);
@@ -333,6 +331,7 @@ Inspector.prototype.generateNamespacesChart = function () {
 				)
 			).show( 'fast' );
 		}
+		nsChart.bold();
 	} );
 };
 
