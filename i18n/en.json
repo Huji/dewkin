@@ -14,7 +14,6 @@
 	"edited in ns": "$1 {{PLURAL:$1|page|pages}} edited in namespace \"$2\"",
 	"top edited in ns": "Top $1 {{PLURAL:$1|page|pages}} edited in namespace \"$2\"",
 	"edit summary": "Edit summary",
-	"edit summary desc": "This tab shows some statistics about the usage of edit summary by the user.",
 	"edit summary percent": "Edits with non-empty summary: $1",
 	"timeline": "Timeline",
 	"rights": "Rights",
@@ -51,5 +50,6 @@
 	"group activity": "Activity",
 	"ns chart hint": "Click a slice to list the most edited pages in that namespace.",
 	"js edits": "JS file edits",
-	"css edits": "CSS file edits"
+	"css edits": "CSS file edits",
+	"top summaries": "Most common edit summaries"
 }

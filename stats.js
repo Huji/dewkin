@@ -183,6 +183,27 @@ function groupByMonthAndNamespace( array, nsNumbers ) {
 }
 
 /**
+ * Get the (at most) 30 most frequent values with their number of occurrences.
+ *
+ * @param {string[]} values
+ * @return {[Array<[string, number]>, boolean]} Pairs of value and count sorted by count in
+ *  descending order, and whether there were more than 30 distinct values
+ */
+function topCounts( values ) {
+	var counts = {},
+		pairs;
+	values.forEach( function ( v ) {
+		counts[ v ] = ( counts[ v ] || 0 ) + 1;
+	} );
+	pairs = Object.keys( counts ).sort( function ( a, b ) {
+		return counts[ b ] - counts[ a ];
+	} ).map( function ( v ) {
+		return [ v, counts[ v ] ];
+	} );
+	return [ pairs.slice( 0, 30 ), pairs.length > 30 ];
+}
+
+/**
  * Get the (at most) 30 titles with the highest number of occurrences.
  *
  * @template {{title: string}} T
@@ -191,19 +212,14 @@ function groupByMonthAndNamespace( array, nsNumbers ) {
  *  value in descending order, and whether more than 30 unique titles were found
  */
 function topEdited( array ) {
-	var occurr = {},
-		sortedOccurr = {},
-		sortedKeys;
-	array.forEach( function ( e ) {
-		occurr[ e.title ] = ( occurr[ e.title ] || 0 ) + 1;
+	var top = topCounts( array.map( function ( e ) {
+			return e.title;
+		} ) ),
+		sortedOccurr = {};
+	top[ 0 ].forEach( function ( pair ) {
+		sortedOccurr[ pair[ 0 ] ] = pair[ 1 ];
 	} );
-	sortedKeys = Object.keys( occurr ).sort( function ( a, b ) {
-		return occurr[ b ] - occurr[ a ];
-	} );
-	sortedKeys.slice( 0, 30 ).forEach( function ( e ) {
-		sortedOccurr[ e ] = occurr[ e ];
-	} );
-	return [ sortedOccurr, sortedKeys.length > 30 ];
+	return [ sortedOccurr, top[ 1 ] ];
 }
 
 /**
@@ -291,6 +307,7 @@ dk.filterByNamespace = filterByNamespace;
 dk.groupByNamespace = groupByNamespace;
 dk.groupByMonthAndNamespace = groupByMonthAndNamespace;
 dk.topEdited = topEdited;
+dk.topCounts = topCounts;
 dk.toPunchcard = toPunchcard;
 dk.longestStreak = longestStreak;
 

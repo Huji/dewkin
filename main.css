@@ -135,15 +135,18 @@ h1 abbr {
 #ns-box {
 	max-width: 100%;
 }
-#top-edited {
+#top-edited,
+#edit-summary {
 	font-size: .875rem;
 }
-#top-edited h2 {
+#top-edited h2,
+#edit-summary h2 {
 	font-size: 1rem;
 	font-weight: 600;
 	margin-bottom: .5rem;
 }
-#top-edited ul {
+#top-edited ul,
+#edit-summary ul {
 	columns: 2 14rem;
 	padding-left: 1.25rem;
 	overflow-wrap: anywhere;
