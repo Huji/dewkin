@@ -62,6 +62,20 @@ Interface messages live in `i18n/<language code>.json`.
   from these files.
 * Run `npm test` to validate the files.
 
+## Releasing and deploying
+
+1. Make sure `master` is green (`npm test`, and `npm run smoke` for changes to the page).
+2. Bump the version in `package.json` and in `MediaWikiApi.userAgent` (`api.js`). A unit test
+   fails if the two differ. Use a minor version for new features and a patch version for fixes.
+3. Commit, e.g. "Release 0.6.0", through a pull request, and merge it.
+4. Tag the merge commit and push the tag: `git tag v0.6.0 && git push origin v0.6.0`.
+5. Deploy: on Toolforge, become the tool account and pull `master` in the directory the tool
+   serves (the page is static, so there is nothing to build or restart).
+
+Browsers may keep serving stale scripts and styles for a while after a deploy, because the file
+names do not change. Cache-busting was considered in [#43](https://github.com/Huji/dewkin/issues/43)
+and not planned; a hard reload picks up a new version.
+
 [strict mode]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
 [CC]: https://www.mediawiki.org/wiki/Manual:Coding_conventions/JavaScript
 [CC-doc]: https://www.mediawiki.org/wiki/Manual:Coding_conventions/JavaScript#Documentation

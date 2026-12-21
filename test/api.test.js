@@ -199,3 +199,8 @@ test( 'uploads collects the file names of all batches', async function () {
 	assert.equal( fake.calls[ 1 ].aicontinue, 'x' );
 	assert.equal( fake.calls[ 1 ].aiprop, '' );
 } );
+
+test( 'the version in the Api-User-Agent is the one in package.json', function () {
+	var version = require( '../package.json' ).version;
+	assert.ok( MediaWikiApi.userAgent.startsWith( 'DEWKIN/' + version + ' ' ), MediaWikiApi.userAgent );
+} );
