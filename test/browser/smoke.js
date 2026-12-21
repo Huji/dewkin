@@ -292,6 +292,11 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		await page.click( 'a[href="#map"]' );
 		await page.waitForSelector( '#map-container .leaflet-marker-icon', { state: 'attached' } );
 		assert.equal( await page.locator( '#map-container .leaflet-marker-icon' ).count(), 1 );
+		await page.waitForSelector( '#map-container img.leaflet-tile', { state: 'attached' } );
+		assert.equal(
+			await page.locator( 'img.leaflet-tile' ).first().getAttribute( 'referrerpolicy' ),
+			'strict-origin-when-cross-origin'
+		);
 		assert.deepEqual( opened.problems, [] );
 		await page.context().close();
 	} );
