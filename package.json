@@ -10,7 +10,7 @@
 		"smoke": "node --test test/browser/smoke.js"
 	},
 	"engines": {
-		"node": ">=20"
+		"node": ">=26"
 	},
 	"devDependencies": {
 		"bootstrap": "^5.3.8",
