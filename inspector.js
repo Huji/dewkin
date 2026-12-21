@@ -34,6 +34,7 @@ var dk = window.dewkin,
 	groupByNamespace = dk.groupByNamespace,
 	groupByMonthAndNamespace = dk.groupByMonthAndNamespace,
 	topEdited = dk.topEdited,
+	topCounts = dk.topCounts,
 	toPunchcard = dk.toPunchcard,
 	longestStreak = dk.longestStreak;
 
@@ -671,18 +672,19 @@ Inspector.prototype.showTags = function () {
  * @private
  */
 Inspector.prototype.showEditSummary = function () {
+	var summaries = filterByEditSummary( this.contribs );
 	this.$editSummary
 	.append(
-		$( '<p>' )
-		.text(
-			this.i18n(
-				'edit summary percent',
-				this.localizer.percent(
-					filterByEditSummary( this.contribs ).length,
-					this.contribs.length
-				)
-			)
-		)
+		$( '<p>' ).text( this.i18n(
+			'edit summary percent',
+			this.localizer.percent( summaries.length, this.contribs.length )
+		) ),
+		$( '<h2>' ).text( this.i18n( 'top summaries' ) ),
+		$( '<ul>' ).append( topCounts( summaries.map( function ( e ) {
+			return e.comment;
+		} ) )[ 0 ].map( function ( pair ) {
+			return $( '<li>' ).text( pair[ 1 ] + ' - ' + pair[ 0 ] );
+		} ) )
 	);
 };
 

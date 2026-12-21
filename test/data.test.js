@@ -214,3 +214,12 @@ test( 'every module registers its public names on window.dewkin', function () {
 		assert.ok( app[ name ], name );
 	} );
 } );
+
+test( 'topCounts ranks values, keeps numeric-looking ones in order and reports overflow', function () {
+	var values = [ 'b', '2', 'b', '10', '10', '10' ].concat( Array.from( { length: 30 }, function ( v, i ) {
+		return 'x' + i;
+	} ) );
+	assert.deepEqual( app.topCounts( [ 'b', '2', 'b', '10', '10', '10' ] ), [ [ [ '10', 3 ], [ 'b', 2 ], [ '2', 1 ] ], false ] );
+	assert.equal( app.topCounts( values )[ 0 ].length, 30 );
+	assert.equal( app.topCounts( values )[ 1 ], true );
+} );

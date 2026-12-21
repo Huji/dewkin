@@ -295,6 +295,17 @@ test( 'the page loads a user and shows the results', async function ( t ) {
 		await page.context().close();
 	} );
 
+	await t.test( 'the edit summary tab lists the most common summaries', async function () {
+		opened = await open( env, {} );
+		page = opened.page;
+		await page.waitForSelector( '#edit-summary li', { state: 'attached' } );
+		await page.click( 'a[href="#edit-summary"]' );
+		assert.equal( await page.locator( '#edit-summary li' ).first().innerText(), '20 - edit summary' );
+		assert.doesNotMatch( await page.locator( '#edit-summary' ).innerText(), /This tab shows/ );
+		assert.deepEqual( opened.problems, [] );
+		await page.context().close();
+	} );
+
 	await t.test( 'a failing API shows the failure message and no Cancel button', async function () {
 		opened = await open( env, { fail: true } );
 		page = opened.page;
