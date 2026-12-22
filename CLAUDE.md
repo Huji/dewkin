@@ -7,6 +7,6 @@ Static browser app (no build step) that queries the MediaWiki action API client-
 ## Notes for Claude
 
 - **Security fixes:** no public issue; use generic commit/PR wording without vulnerability details.
-- **Commits/PRs:** end commit messages with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and PR bodies with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+- **Commits/PRs:** end commit messages with `Co-Authored-By: Claude <model name and version you are running as> <noreply@anthropic.com>` and PR bodies with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - Ask before committing, pushing or opening a PR unless the user already said to.
 - Never put the user's email or other personal details in requests to external services (e.g. the `Api-User-Agent` string).
