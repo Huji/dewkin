@@ -39,5 +39,9 @@
 	"bugs": {
 		"url": "https://github.com/Huji/dewkin/issues"
 	},
-	"homepage": "https://dewkin.toolforge.org/"
+	"homepage": "https://dewkin.toolforge.org/",
+	"overrides": {
+		"@typescript-eslint/parser": "^8.77.0",
+		"@typescript-eslint/eslint-plugin": "^8.77.0"
+	}
 }
