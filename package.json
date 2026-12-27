@@ -19,7 +19,7 @@
 		"eslint": "^9.39.5",
 		"eslint-config-wikimedia": "^0.33.1",
 		"grunt-banana-checker": "^0.13.0",
-		"jquery": "^3.7.1",
+		"jquery": "^4.1.0",
 		"leaflet": "^1.9.4",
 		"playwright": "^1.66.1"
 	},
