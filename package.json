@@ -13,7 +13,7 @@
 		"node": ">=26"
 	},
 	"devDependencies": {
-		"bootstrap": "^5.3.8",
+		"bootstrap": "^5.3.9",
 		"bootstrap-icons": "^1.13.1",
 		"d3": "^7.9.0",
 		"eslint": "^9.39.5",
